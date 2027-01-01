@@ -21,21 +21,22 @@ const KIND = {
   y: ['فيديو', '📺', 12, 'لا تحاول أن تفهم كل شيء. اصطد الكلمات المكتوبة، ثم نفّذ المهمة.'],
   x: ['مراجعة الوحدة', '🔁', 10, 'قبل الاختبار نراجع كلمات الوحدة. التي تنساها تعود إليك.'],
   q: ['مهمة كلام', '🎤', 15, 'الآن تستعمل كل ما تعلمته. تكلّم، ولا تخف من الخطأ.'],
+  a: ['أكاديمي', '🎓', 12, 'مصطلحات من المدرسة والعلم والحياة. اسمع كل كلمة مع جملتها، ثم حلّ الاختبار السريع في آخر الصفحة.'],
   e: ['اختبار الوحدة', '🏆', 10, 'أسئلة من كل دروس الوحدة. النجاح من 60%.']
 };
 const nice = s => s.replace(/_/g, ' ');
 const TAB = { silabas: 'المقاطع', metodo: 'كيف تقرأ أي كلمة', palavras: 'كلمات', frases: 'جمل وتنفّس', leitor: 'قارئ النصوص' };
-const find = { k: v => C[v - 1].t, s: v => R.find(r => r.id === v).t, p: v => window.Pictures.find(x => x.id === v).ar, g: v => G.find(x => x.id === v).t, v: v => v, f: v => v.startsWith('tudo') ? 'كل الجمل' : window.Phrases.find(x => x.id === v).ar, t: v => window.Talks.find(x => x.id === v).t, y: v => window.Clips.find(x => x.id === v).t, c: nice, m: () => '30 وصفة جملة', r: v => v.startsWith('textos') ? RT[v.split('~')[1]][1] : TAB[v] };
+const find = { a: v => window.Academic.groups.find(g => g.id === v).ar, k: v => C[v - 1].t, s: v => R.find(r => r.id === v).t, p: v => window.Pictures.find(x => x.id === v).ar, g: v => G.find(x => x.id === v).t, v: v => v, f: v => v.startsWith('tudo') ? 'كل الجمل' : window.Phrases.find(x => x.id === v).ar, t: v => window.Talks.find(x => x.id === v).t, y: v => window.Clips.find(x => x.id === v).t, c: nice, m: () => '30 وصفة جملة', r: v => v.startsWith('textos') ? RT[v.split('~')[1]][1] : TAB[v] };
 const steps = [];
 for (const u of units) P[u.id][2].split(' ').forEach((tok, i, a) => {
   const num = /^\d/.test(tok), [k, v = ''] = num ? ['l', `${u.id}-${tok}`] : tok.split(':'), ids = v ? v.split(',') : [];
   const les = k === 'l' ? byId(v) : k === 'd' ? byId(`${u.id}-${v}`) : null;
   const t = les ? (k === 'd' ? les.x[0] : les.t) : { b: 'كل الحروف بأمثلتها', m: v ? find.m() : 'بدّل الفاعل والفعل والزمن', x: 'كلمات ' + u.t, q: P[u.id][1], e: u.t, v: v ? ids.join('، ') : 'تدريب على كل الأفعال' }[k] || ids.map(find[k]).join('، ');
-  const nat = x => ({ l: '#/l/' + v, k: '#/t/' + x, b: '#/b', p: '#/p/' + x, r: '#/r/' + x, g: '#/g/' + x, v: '#/v' + (x ? '/' + encodeURIComponent(x) : ''), m: '#/m' + (x ? '/' + x : ''), f: '#/f/' + x, t: '#/f/t-' + x, d: `#/f/l-${u.id}-${x}`, c: '#/c/' + encodeURIComponent(nice(x || '')) }[k]);
+  const nat = x => ({ a: '#/a/' + x, l: '#/l/' + v, k: '#/t/' + x, b: '#/b', p: '#/p/' + x, r: '#/r/' + x, g: '#/g/' + x, v: '#/v' + (x ? '/' + encodeURIComponent(x) : ''), m: '#/m' + (x ? '/' + x : ''), f: '#/f/' + x, t: '#/f/t-' + x, d: `#/f/l-${u.id}-${x}`, c: '#/c/' + encodeURIComponent(nice(x || '')) }[k]);
   steps.push({ id: u.id + '~' + tok, u, k, v, ids, t: plain(t), les, nat, i, n: a.length, min: k === 'l' ? les.min || 25 : KIND[k][2], at: steps.length });
 });
 const BY = new Map(steps.map(s => [s.id, s])), OWN = 'sxqey', of = u => steps.filter(s => s.u === u), url = s => '#/t/' + encodeURIComponent(s.id);
-const graded = { l: s => window.Core.isDone(s.v), k: s => S.cl?.[s.v] >= .6, g: s => S.gram?.[s.v] >= .6, e: s => S.ux[s.u.id] >= .6 };
+const graded = { a: s => s.ids.every(x => S.ac?.[x] >= .6), l: s => window.Core.isDone(s.v), k: s => S.cl?.[s.v] >= .6, g: s => S.gram?.[s.v] >= .6, e: s => S.ux[s.u.id] >= .6 };
 const done = s => graded[s.k] ? graded[s.k](s) : !!S.tp[s.id];
 // التالي = أول خطوة لم تُنجز ولم تُؤجَّل، فلا يتغير مكانك إن فتحت درساً متقدماً
 const next = () => steps.find(s => !done(s) && S.tp[s.id] !== 0) || steps.find(s => !done(s)) || steps.at(-1);
@@ -45,7 +46,7 @@ const words = u => { const m = new Map(); window.Core.lessons.filter(l => l.u ==
 const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
 /* ---------- صفحات المسار ---------- */
-const row = s => `<li class="${done(s) ? 'ok' : S.tp[s.id] === 0 ? 'half' : ''}"><a href="${url(s)}"${s === next() ? ' class="now"' : ''}>${pic(KIND[s.k][1], 40)}<span><small>${KIND[s.k][0]} · ${s.min} دقيقة</small><b>${esc(s.t)}</b></span><i>${done(s) ? '✓' : s === next() ? 'هنا' : S.tp[s.id] === 0 ? 'ناقص' : s.i + 1}</i></a></li>`;
+const row = s => `<li class="${done(s) ? 'ok' : S.tp[s.id] === 0 ? 'half' : ''}"><a href="${url(s)}"${s === next() ? ' class="now"' : ''}>${pic(KIND[s.k][1], 40)}<span><small>${KIND[s.k][0]} · ${s.min} دقيقة${exId(s) && S.ex?.[exId(s)] ? ` · الامتحان ${Math.round(S.ex[exId(s)].r * 100)}%` : ''}</small><b>${esc(s.t)}</b></span><i>${done(s) ? '✓' : s === next() ? 'هنا' : S.tp[s.id] === 0 ? 'ناقص' : s.i + 1}</i></a></li>`;
 function start() {
   const n = next(), all = steps.filter(done).length;
   main.innerHTML = `<div class="in"><h1>مع الأستاذ، من A1 إلى B2</h1><p class="lead">كل المنهج هنا بالترتيب. افتح الخطوة، نفّذ ما أطلبه، ثم اضغط «التالي». لا تحتاج أن تختار شيئاً بنفسك.</p>
@@ -68,20 +69,20 @@ const own = {
   },
   y(s) { const v = window.Clips.find(x => x.id === s.v); main.innerHTML = `<div class="in"><h1>${window.ClipKinds.find(k => k[0] === v.k)[1]}</h1><div class="vcs solo">${video(v)}</div></div>`; },
   e(s) {
-    const ls = window.Core.lessons.filter(l => l.u === s.u && !l.quick), q = []; let sets = ls.map(l => mix(l.q));
-    while (q.length < 12 && sets.some(x => x.length)) for (const x of sets) if (x.length && q.length < 12) q.push(x.pop());
+    const ls = window.Core.lessons.filter(l => l.u === s.u && !l.quick), pick = () => { const q = [], sets = ls.map(l => mix(l.q)); while (q.length < 12 && sets.some(x => x.length)) for (const x of sets) if (x.length && q.length < 12) q.push(x.pop()); return { q }; }, q = S.dr?.['e:' + s.u.id]?.q || pick().q;
     main.innerHTML = `<div class="in"><h1>اختبار: ${esc(s.u.t)}</h1><p class="lead">${q.length} سؤالاً من كل دروس الوحدة. كل محاولة بأسئلة مختلفة.</p><div id="quiz"></div><p class="note">إن تعثرت في موضوع، فارجع إلى درسه: ${ls.map(l => `<a href="#/l/${l.id}">${esc(l.t)}</a>`).join('، ')}.</p></div>`;
-    quiz({ q }, r => { S.ux[s.u.id] = Math.max(r, S.ux[s.u.id] || 0); save(); decorate(); });
+    quiz({ q, again: pick }, r => { S.ux[s.u.id] = Math.max(r, S.ux[s.u.id] || 0); save(); decorate(); }, 'e:' + s.u.id, true);
   },
   x(s) {
-    const all = words(s.u), todo = mix(all).slice(0, 20), total = todo.length; let ok = 0;
+    const all = words(s.u), key = 'x:' + s.u.id, old = S.dr?.[key], todo = old ? old.w.map(p => all.find(w => w[0] === p)).filter(Boolean) : mix(all).slice(0, 20), total = old ? old.n : todo.length; let ok = old ? total - todo.length : 0;
+    const keep = () => { S.dr ||= {}; todo.length ? S.dr[key] = { w: todo.map(w => w[0]), n: total } : delete S.dr[key]; save(); };
     main.innerHTML = `<div class="in"><h1>مراجعة: ${esc(s.u.t)}</h1><p class="lead">${total} كلمة وعبارة من ${all.length} في الوحدة. كل مرة تأتيك مجموعة أخرى.</p><div id="xb"></div></div>`;
     const card = () => {
       const w = todo[0], b = $('#xb');
       if (!w) { S.tp[s.id] = 1; save(); b.innerHTML = `<div class="bigc">${pic('🏆', 120)}<h2>راجعت كل البطاقات!</h2><button class="btn line" id="xr">مجموعة أخرى</button></div>`; $('#xr').onclick = () => own.x(s); return decorate(); }
       const g = picOf(w[0], w[2]);
       b.innerHTML = `<div class="bar"><i style="width:${ok / total * 100}%"></i></div><div class="bigc">${g ? pic(g.e, 110) : ''}<p>كيف تقولها بالبرتغالية؟</p><h2>${fm(plain(w[2]))}</h2><div id="xa"><button class="btn" id="xs">اكشف الجواب</button></div></div>`;
-      $('#xs').onclick = () => { $('#xa').innerHTML = `${pt(w[0])}<br>${pron(w[0].split('|').pop())}<div class="row" style="margin-top:12px"><button class="btn" id="xy">عرفتها</button><button class="btn line" id="xn">نسيتها</button></div>`; speak($('#xa .pt').dataset.say, $('#xa .pt')); $('#xy').onclick = () => { ok++; todo.shift(); card(); }; $('#xn').onclick = () => { todo.push(todo.shift()); card(); }; };
+      $('#xs').onclick = () => { $('#xa').innerHTML = `${pt(w[0])}<br>${pron(w[0].split('|').pop())}<div class="row" style="margin-top:12px"><button class="btn" id="xy">عرفتها</button><button class="btn line" id="xn">نسيتها</button></div>`; speak($('#xa .pt').dataset.say, $('#xa .pt')); $('#xy').onclick = () => { ok++; todo.shift(); keep(); card(); }; $('#xn').onclick = () => { todo.push(todo.shift()); keep(); card(); }; };
     };
     card();
   },
@@ -101,20 +102,22 @@ const own = {
 
 /* ---------- شريط الأستاذ حول كل نشاط ---------- */
 const letter = h => h.split('/')[1] || '', same = (a, b) => decodeURIComponent(a) === decodeURIComponent(b);
+const exId = s => s.k === 'l' ? s.v : s.k === 'k' ? 'k' + s.v : '';
 function current() {
   const h = location.hash, a = BY.get(S.at);
-  const fits = s => s && (same(h, url(s)) || (OWN.includes(s.k) ? false : s.ids.some(x => same(h, s.nat(x))) || ('bprvmfc'.includes(s.k) && letter(h) === letter(s.nat(s.ids[0]))) || (s.k === 'l' && h === '#/f/l-' + s.v)));
+  const fits = s => s && (same(h, url(s)) || (OWN.includes(s.k) ? false : s.ids.some(x => same(h, s.nat(x))) || ('bprvmfc'.includes(s.k) && letter(h) === letter(s.nat(s.ids[0]))) || (s.k === 'l' && h === '#/f/l-' + s.v) || exId(s) && h === '#/e/' + exId(s)));
   if (fits(a)) return a;
-  const s = /^#\/([lg]\/.|t\/\d)/.test(h) && steps.find(x => 'lkg'.includes(x.k) && x.ids.some(y => same(h, x.nat(y))));
+  const s = /^#\/([lge]\/.|t\/\d)/.test(h) && steps.find(x => 'lkg'.includes(x.k) && (x.ids.some(y => same(h, x.nat(y))) || exId(x) && h === '#/e/' + exId(x)));
   if (s) { S.at = s.id; save(); } return s || null;
 }
 function decorate() {
   const s = current(), top = $('#tt'), bot = $('#tn'); document.body.classList.toggle('inpath', !!s);
   if (!s) { top.innerHTML = bot.innerHTML = ''; return; }
-  const pv = steps[s.at - 1], nx = steps[s.at + 1], K = KIND[s.k], ok = done(s), h = location.hash, chips = s.nat(s.ids[0]) && s.ids.length > 1 && !OWN.includes(s.k);
-  top.innerHTML = `<div class="in tt"><p class="crumb"><a href="#/t">مع الأستاذ</a> / <a href="#/t/${s.u.id}">${s.u.lv.name} · ${esc(s.u.t)}</a> / خطوة ${s.i + 1} من ${s.n}</p><div class="bar"><i style="width:${(s.i + 1) / s.n * 100}%"></i></div><div class="tsay">${pic(K[1], 48)}<p><b>${K[0]}.</b> ${K[3]}</p></div>${chips ? `<nav class="tabs wrap" aria-label="أجزاء الخطوة">${s.ids.map(x => `<a href="${s.nat(x)}"${same(h, s.nat(x)) ? ' aria-current="page"' : ''}>${esc(find[s.k](x))}</a>`).join('')}</nav>` : ''}${s.k === 'l' && h.startsWith('#/l/') ? `<p class="tlinks"><a href="#/f/l-${s.v}">مثّل نص هذا الدرس</a> <a href="#" data-ask>اسأل الأستاذ</a></p>` : s.k === 'l' ? `<p class="tlinks"><a href="#/l/${s.v}">رجوع إلى الدرس</a></p>` : ''}</div>`;
-  const auto = !!graded[s.k], miss = { l: 'لم تكتمل مهام الدرس الأربع بعد.', k: 'لم تنجح في اختبار الحصة بعد.', g: 'لم تنجح في تدريب الفصل بعد.', e: 'لم تنجح في الاختبار بعد.' }[s.k];
-  bot.innerHTML = `<div class="in tn"><div class="tbox"><p role="status">${ok ? 'هذه الخطوة مكتملة ✓' : auto ? miss + ' تستطيع أن تكمل الآن، وستبقى مسجّلة «ناقصة» في المسار.' : 'انتهيت؟ اضغط التالي وسأسجلها لك.'}</p>${nx ? `<p>بعدها: <b>${KIND[nx.k][0]}</b>، ${esc(nx.t)}${nx.u !== s.u ? ` (وحدة جديدة: ${esc(nx.u.t)}${nx.u.lv !== s.u.lv ? '، مستوى ' + nx.u.lv.name : ''})` : ''}</p>` : '<p>هذه آخر خطوة في المنهج كله. مبروك!</p>'}<div class="row"><button class="btn" id="tgo">${nx ? 'التالي' : 'إنهاء المنهج'}</button>${pv ? `<a class="btn line" href="${url(pv)}">السابق</a>` : ''}<a class="btn line" href="#/t/${s.u.id}">خطوات الوحدة</a></div></div></div>`;
+  const pv = steps[s.at - 1], nx = steps[s.at + 1], h = location.hash, K = h.startsWith('#/e/') ? ['امتحان الحصة', '📝', 0, 'جاوب وحدك أولاً، ثم استعمل زر المساعدة إن احتجت. ستة أقسام لها وزن متساوٍ.'] : KIND[s.k], ok = done(s), chips = s.nat(s.ids[0]) && s.ids.length > 1 && !OWN.includes(s.k);
+  top.innerHTML = `<div class="in tt"><p class="crumb"><a href="#/t">مع الأستاذ</a> / <a href="#/t/${s.u.id}">${s.u.lv.name} · ${esc(s.u.t)}</a> / خطوة ${s.i + 1} من ${s.n}</p><div class="bar"><i style="width:${(s.i + 1) / s.n * 100}%"></i></div><div class="tsay">${pic(K[1], 48)}<div><p><b>${K[0]}.</b> ${K[3]}</p>${window.Core.hyLine(window.ClassTalk.kind[h.startsWith('#/e/') ? 'e' : s.k], s.u.lv.id === 'a1')}</div></div>${chips ? `<nav class="tabs wrap" aria-label="أجزاء الخطوة">${s.ids.map(x => `<a href="${s.nat(x)}"${same(h, s.nat(x)) ? ' aria-current="page"' : ''}>${esc(find[s.k](x))}</a>`).join('')}</nav>` : ''}${s.k === 'l' && h.startsWith('#/l/') ? `<p class="tlinks"><a href="#/e/${s.v}">امتحان الدرس</a> <a href="#/f/l-${s.v}">مثّل نص هذا الدرس</a> <a href="#" data-ask>اسأل الأستاذ</a></p>` : s.k === 'l' ? `<p class="tlinks"><a href="#/l/${s.v}">رجوع إلى الدرس</a></p>` : ''}</div>`;
+  const ex = exId(s), best = ex && window.Exam.best(ex), dr = ex && window.Exam.draft(ex);
+  const auto = !!graded[s.k], miss = { a: 'لم تنجح في الاختبار السريع بعد.', l: 'لم تكتمل مهام الدرس الأربع بعد.', k: 'لم تنجح في اختبار الحصة بعد.', g: 'لم تنجح في تدريب الفصل بعد.', e: 'لم تنجح في الاختبار بعد.' }[s.k];
+  bot.innerHTML = `<div class="in tn"><div class="tbox"><p role="status">${ok ? 'هذه الخطوة مكتملة ✓' : auto ? miss + ' تستطيع أن تكمل الآن، وستبقى مسجّلة «ناقصة» في المسار.' : 'انتهيت؟ اضغط التالي وسأسجلها لك.'}</p>${nx ? `<p>بعدها: <b>${KIND[nx.k][0]}</b>، ${esc(nx.t)}${nx.u !== s.u ? ` (وحدة جديدة: ${esc(nx.u.t)}${nx.u.lv !== s.u.lv ? '، مستوى ' + nx.u.lv.name : ''})` : ''}</p>` : '<p>هذه آخر خطوة في المنهج كله. مبروك!</p>'}${ex ? `<p>امتحان الحصة: ${best != null ? `أفضل نتيجة ${Math.round(best * 100)}%.` : dr ? `بدأته وأجبت عن ${dr.replace('/', ' من ')}.` : 'لم تقدّمه بعد.'}</p>` : ''}<div class="row">${ex && !h.startsWith('#/e/') ? `<a class="btn${best != null ? ' line' : ''}" href="#/e/${ex}">${best == null && dr ? 'أكمل الامتحان' : best != null ? 'أعد فتح الامتحان' : 'امتحان الحصة'}</a>` : ''}<button class="btn${ex && best == null ? ' line' : ''}" id="tgo">${nx ? 'التالي' : 'إنهاء المنهج'}</button>${pv ? `<a class="btn line" href="${url(pv)}">السابق</a>` : ''}<a class="btn line" href="#/t/${s.u.id}">خطوات الوحدة</a></div></div></div>`;
   $('#tgo').onclick = () => { S.tp[s.id] = auto && !done(s) ? 0 : 1; S.at = nx ? nx.id : ''; save(); location.hash = nx ? url(nx) : '#/t'; };
   const ask = $('[data-ask]', top); if (ask) ask.onclick = e => { e.preventDefault(); $('#ask0').click(); };
   $$('.top nav a, .snav a').forEach(a => a.getAttribute('href') === '#/t' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -131,6 +134,6 @@ window.Sections.t = id => {
 };
 const treeUnit = u => of(u).map(s => `<a href="${url(s)}" data-s="${s.id}" class="${done(s) ? 'ok' : ''}">${s.k === 'l' ? '' : `<small>${KIND[s.k][0]}</small> `}${esc(s.k === 'q' || s.k === 'e' || s.k === 'x' ? KIND[s.k][0] : s.t)}</a>`).join('').replaceAll('<small>مهمة كلام</small> ', '').replaceAll('<small>اختبار الوحدة</small> ', '').replaceAll('<small>مراجعة الوحدة</small> ', '');
 const paintTree = () => { const s = current(); tree(s ? s.u.id : ''); if (s) $(`#tree [data-s="${CSS.escape(s.id)}"]`)?.setAttribute('aria-current', 'page'); };
-window.Tutor = { steps, today, next, done, url, pct, of, KIND, treeUnit, after() { decorate(); const s = current(); was = s ? s.id + done(s) : ''; paintTree(); }, now: current };
+window.Tutor = { steps, today, next, done, url, pct, of, KIND, treeUnit, refresh() { decorate(); paintTree(); }, after() { decorate(); const s = current(); was = s ? s.id + done(s) : ''; paintTree(); }, now: current };
 window.Core.route();
 })();

@@ -31,7 +31,7 @@ $('form', box).onsubmit = e => { e.preventDefault(); const t = inp.value.trim();
 /* ---------- القاموس ---------- */
 const DIC = [], seen = new Set();
 const addD = (p, a) => { const say = p.split('|')[0], k = fold(say) + '/' + fold(plain(a)); if (!seen.has(k)) { seen.add(k); DIC.push({ p, a: plain(a), fp: fold(say).replace(/^(os?|as?|uma?) /, ''), fa: fold(plain(a)) }); } };
-P.forEach(c => c.w.forEach(w => addD(...w))); window.Pictures.forEach(c => c.w.forEach(w => addD(w.p, w.a))); C.forEach(c => { c.w.forEach(x => addD(...x.split('|'))); c.f.forEach(w => addD(...w)); }); R.forEach(r => r.c.forEach(([, ws]) => ws.forEach(w => addD(...w)))); VB.all.forEach(v => addD(v.inf, v.ar)); windex.forEach(o => addD(o.w[0], o.w[2]));
+P.forEach(c => c.w.forEach(w => addD(...w))); window.Pictures.forEach(c => c.w.forEach(w => addD(w.p, w.a))); C.forEach(c => { c.w.forEach(x => addD(...x.split('|'))); c.f.forEach(w => addD(...w)); }); R.forEach(r => r.c.forEach(([, ws]) => ws.forEach(w => addD(...w)))); VB.all.forEach(v => addD(v.inf, v.ar)); windex.forEach(o => addD(o.w[0], o.w[2])); window.Academic.all.forEach(w => addD(w.p + '|' + w.say, w.a));
 const uniq = l => l.filter((d, i) => l.findIndex(x => x.fp === d.fp && (noAl(x.fa) === noAl(d.fa) || fold(x.p) === fold(d.p))) === i);
 const noAl = s => s.replace(/(^| )(ال|لل)(?=\S{2})/g, '$1');
 function byAr(q) {

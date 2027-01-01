@@ -226,7 +226,7 @@ function exam(c) {
 function teacher(id) {
   const n = +id, c = C[n - 1];
   const les = lessons.find(l => l.id === c.go);
-  main.innerHTML = `<article class="in cl"><p class="crumb"><a href="#/t">مع الأستاذ</a> / حصة كلام ${n}</p><h1>${c.t}</h1><div class="teach">${pic('👨‍🏫', 88)}<div class="bd"><p>${fx(c.say)}</p>${mixBtn}</div></div>
+  main.innerHTML = `<article class="in cl"><p class="crumb"><a href="#/t">مع الأستاذ</a> / حصة كلام ${n}</p><h1>${c.t}</h1><div class="teach">${pic('👨‍🏫', 88)}<div class="bd">${window.Hybrid['k' + n].map(l => window.Core.hyLine(l, true)).join('')}<p>${fx(c.say)}</p>${mixBtn}</div></div>
   <section class="blk"><h2>1. سر النطق</h2>${legend}${c.r.map(r => R.find(x => x.id === r)).map((r, i) => `<details class="acc"${i < 2 ? ' open' : ''}><summary>${fm(r.t)}</summary>${ruleHTML(r)}</details>`).join('')}</section>
   <section class="blk"><h2>2. كلمات اليوم</h2><p>اسمع الكلمة، كررها ثلاث مرات، ثم غطِّ المعنى وحاول أن تتذكره.</p><div class="row"><button class="btn line" id="wa">شغّل الكلمات</button></div><div class="wcs" id="ws">${c.w.map(x => wcard(...x.split('|'))).join('')}</div></section>
   <section class="blk"><h2>3. ركّب جملتك: ${fm(c.pn)}</h2><div class="bd"><p>${fx(c.pd)}</p>${mixBtn}</div><div id="mx"></div></section>
@@ -237,7 +237,7 @@ function teacher(id) {
   <section class="blk"><h2>8. اختبار الحصة</h2><div id="quiz"></div></section>
   ${les ? `<p class="note">تريد تفصيلاً أكثر؟ <a href="#/l/${les.id}">${esc(les.t)}</a> يشرح موضوع اليوم كاملاً. وإن لم تفهم شيئاً، اضغط زر «الأستاذ» واسألني.</p>` : ''}</article>`;
   $('#wa').onclick = () => speakAll($$('#ws .pt')); mixer($('#mx'), c.ps); roleplay($('#rp'), c.x); recorder();
-  quiz(exam(c), r => { S.cl[n] = Math.max(r, S.cl[n] || 0); save(); });
+  { const old = S.dr?.['k:' + n]; quiz({ ...exam(c), ...(old ? { q: old.q } : {}), again: () => exam(c) }, r => { S.cl[n] = Math.max(r, S.cl[n] || 0); save(); }, 'k:' + n, true); }
 }
 Object.assign(window.Core, { ruleDrill, legend, video, letters, labHTML, ruleHTML, ruleQ, exam, paint });
 Object.assign(window.Sections, { t: teacher, s: secrets, m: builder, f: daily, c: clips });

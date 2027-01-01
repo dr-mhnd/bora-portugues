@@ -19,7 +19,7 @@ function grammar(id) {
   <section class="blk"><h2>أخطاء شائعة عند العرب</h2>${table(['الخطأ', 'الصواب', 'السبب'], c.mis.map(([w, ...r]) => [w.replace(/\[\[([^|\]]+).*?\]\]/g, '\u2068$1\u2069'), ...r]), false, 0)}</section>
   <section class="blk"><h2>تدريب</h2><div id="quiz"></div></section>
   <nav class="pn" aria-label="التنقل بين الفصول">${pv ? `<a class="btn line" href="#/g/${pv.id}">السابق: ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a class="btn" href="#/g/${nx.id}">التالي: ${esc(nx.t)}</a>` : ''}</nav></article>`;
-  quiz(c, r => { S.gram[c.id] = Math.max(r, S.gram[c.id] || 0); save(); });
+  quiz(c, r => { S.gram[c.id] = Math.max(r, S.gram[c.id] || 0); save(); }, 'g:' + c.id);
 }
 
 /* ---------- الأفعال ---------- */
@@ -77,7 +77,7 @@ function listen(btn) {
   r.onend = () => {
     if (rec === me) rec = null; btn.textContent = label; if (err === 'aborted') return;
     if (!got) { out.innerHTML = `<p class="fb bad"><b>${err === 'not-allowed' ? 'الميكروفون محجوب. اسمح به من إعدادات المتصفح.' : err === 'network' ? 'فحص النطق يحتاج إنترنت.' : 'لم نسمع شيئاً. حاول مجدداً.'}</b></p>`; return; }
-    const c = compare(want, got);
+    const c = compare(want, got); btn.onscore?.(c.r);
     out.innerHTML = `<p class="heard">${c.html}</p><p class="fb ${c.r >= .8 ? '' : 'bad'}"><b>${c.r === 1 ? 'كل الكلمات مفهومة.' : `فُهمت ${Math.round(c.r * 100)}% من الكلمات.`}</b> ${c.r === 1 ? '' : 'أعد الكلمات الحمراء.'} سُمعت هكذا: <bdi lang="pt-BR">${esc(got)}</bdi></p>`;
   };
   try { r.start(); } catch { rec = null; btn.textContent = label; toast('تعذّر تشغيل الميكروفون.'); }

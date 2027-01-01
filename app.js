@@ -86,7 +86,7 @@ const voiceFor = lang => {
   return pick.find(v => /google|natural|online/i.test(v.name)) || pick[0];
 };
 const unmark = () => { if (!cur) return; cur.el.classList.remove('on'); if (cur.span) cur.span.textContent = cur.text; cur = null; };
-function speak(text, el, lang = 'pt-BR') {
+function speak(text, el, lang = 'pt-BR', rate = S.rate) {
   return new Promise(res => {
     if (!synth) { toast('متصفحك لا يدعم نطق النص. جرّب Chrome أو Edge.'); return res(false); }
     const v = voiceFor(lang);
@@ -94,7 +94,7 @@ function speak(text, el, lang = 'pt-BR') {
     if (!v && voices.length) { toast(lang === 'pt-BR' ? 'لا يوجد صوت برازيلي في هذا المتصفح. افتح الموقع في Chrome أو Edge، أو أضف Português (Brasil) من إعدادات اللغة في جهازك.' : 'لا يوجد صوت عربي في هذا المتصفح.'); return res(false); }
     synth.cancel(); unmark();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; if (v) u.voice = v; u.rate = S.rate;
+    u.lang = lang; if (v) u.voice = v; u.rate = rate;
     const span = el && $(':scope>span', el), me = { el: el || document.body, span, text: span?.textContent, u };
     cur = me; el?.classList.add('on');
     u.onboundary = e => {
@@ -130,7 +130,7 @@ document.addEventListener('click', e => {
   const m = e.target.closest('[data-mix]');
   if (m) return m.dataset.mix ? stop() : mix(m);
   const b = e.target.closest('[data-say]');
-  if (b) { e.preventDefault(); runId++; cur?.el === b ? stop() : speak(b.dataset.say, b); }
+  if (b) { e.preventDefault(); runId++; cur?.el === b ? stop() : speak(b.dataset.say, b, 'pt-BR', +b.dataset.rate || S.rate); }
 });
 const showRate = () => { $('#speed').textContent = S.rate === 1 ? '1.0x عادي' : '0.75x بطيء'; };
 $('#speed').onclick = () => { S.rate = S.rate === 1 ? .75 : 1; save(); showRate(); };
@@ -162,9 +162,9 @@ function home() {
   const U = window.Tutor, n = U.next(), all = U.steps.filter(U.done).length, wc = new Set(lessons.flatMap(l => vocab(l).map(w => w[0]))).size;
   main.innerHTML = `<section class="hero">${SCENE}<div class="tx"><h1>تكلّم البرتغالية كما يتكلمها البرازيليون</h1><p>أستاذ يمشي معك خطوة خطوة، من أول حرف حتى مستوى B2.</p><div class="row"><a class="btn gold" href="${U.url(n)}">${all ? 'أكمل مع الأستاذ' : 'ابدأ مع الأستاذ'}</a><a class="btn line" href="#/t">شاهد المسار كاملاً</a></div></div></section>
   <div class="in"><div class="stats"><div><b>${all} / ${U.steps.length}</b><span>خطوات أنجزتها</span></div><div><b>${units.length}</b><span>وحدة في المنهج</span></div><div><b>${wc}</b><span>كلمة وعبارة بالصوت</span></div></div>
-  <h2>خطوتك التالية</h2><p><a href="${U.url(n)}">${U.KIND[n.k][0]}: ${esc(n.t)}</a> (${n.u.lv.name}، ${esc(n.u.t)})</p>
+  ${S.last && S.last.h !== location.hash ? `<section class="lastc"><p>آخر مكان وقفت فيه<b>${esc(S.last.t)}</b></p><a class="btn" href="${esc(S.last.h)}">كمّل من هناك</a></section>` : ''}<h2>خطوتك التالية</h2><p><a href="${U.url(n)}">${U.KIND[n.k][0]}: ${esc(n.t)}</a> (${n.u.lv.name}، ${esc(n.u.t)})</p>
   <h2 style="margin-top:36px">مستويات المنهج</h2><div class="units">${A.levels.map(l => { const ss = U.steps.filter(s => s.u.lv === l), u = units.find(x => x.lv === l && U.pct(U.of(x)) < 100) || units.find(x => x.lv === l); return `<a class="full" href="#/t/${u.id}"><b>${l.name} · ${l.t}</b><small>${l.d}</small><div class="bar"><i style="width:${U.pct(ss)}%"></i></div></a>`; }).join('')}</div>
-  <h2 style="margin-top:36px">تدرّب بحرية</h2><p>كل هذه النشاطات موجودة داخل مسار الأستاذ بترتيبها. ادخلها من هنا إن أردت تدريباً إضافياً.</p><div class="units tools"><a href="#/s"><b>أسرار النطق</b><small>الحروف الصامتة والمركبة والمتغيرة، ومختبر يحلل أي كلمة</small></a><a href="#/m"><b>تركيب الجمل</b><small>بدّل الفاعل والفعل والزمن واسمع الجملة</small></a><a href="#/f"><b>جمل يومية ومحادثات</b><small>جمل ثابتة تحفظها، ومحادثات تمثّل فيها دورك</small></a><a href="#/c"><b>مقاطع حقيقية</b><small>أغانٍ وبودكاست وأفلام، ومقطع لأي كلمة تكتبها</small></a><a href="#/r"><b>تعلّم القراءة</b><small>من المقطع إلى النص، مع فحص نطقك</small></a><a href="#/g"><b>مرجع القواعد</b><small>${window.G.length} فصلاً: السؤال، الضمائر، الإضافة، حروف الجر، الأفعال...</small></a><a href="#/v"><b>مصرّف الأفعال</b><small>${window.Verbs.all.length} فعلاً في كل الأزمنة، مع تدريب بلا نهاية</small></a></div>
+  <h2 style="margin-top:36px">تدرّب بحرية</h2><p>كل هذه النشاطات موجودة داخل مسار الأستاذ بترتيبها. ادخلها من هنا إن أردت تدريباً إضافياً.</p><div class="units tools"><a href="#/a"><b>أكاديمي</b><small>${window.Academic.all.length} مصطلحاً: رياضيات، وقت، علوم، صحة، جامعة، مهن وغيرها</small></a><a href="#/s"><b>أسرار النطق</b><small>الحروف الصامتة والمركبة والمتغيرة، ومختبر يحلل أي كلمة</small></a><a href="#/m"><b>تركيب الجمل</b><small>بدّل الفاعل والفعل والزمن واسمع الجملة</small></a><a href="#/f"><b>جمل يومية ومحادثات</b><small>جمل ثابتة تحفظها، ومحادثات تمثّل فيها دورك</small></a><a href="#/c"><b>مقاطع حقيقية</b><small>أغانٍ وبودكاست وأفلام، ومقطع لأي كلمة تكتبها</small></a><a href="#/r"><b>تعلّم القراءة</b><small>من المقطع إلى النص، مع فحص نطقك</small></a><a href="#/g"><b>مرجع القواعد</b><small>${window.G.length} فصلاً: السؤال، الضمائر، الإضافة، حروف الجر، الأفعال...</small></a><a href="#/v"><b>مصرّف الأفعال</b><small>${window.Verbs.all.length} فعلاً في كل الأزمنة، مع تدريب بلا نهاية</small></a></div>
   <h2 style="margin-top:36px">الصور والحروف</h2><p>اضغط الصورة واسمع اسمها. للصغار والكبار.</p><div class="cts"><a class="ct" href="#/b">${pic('🔤')}<b>الحروف</b><small lang="pt-BR" dir="ltr">O alfabeto</small></a>${window.Pictures.filter(c => 'animais frutas comida casa pessoas cores numeros transporte roupas'.includes(c.id)).map(c => `<a class="ct" href="#/p/${c.id}">${pic(c.w[0].e)}<b>${c.ar}</b><small lang="pt-BR" dir="ltr">${c.pt}</small></a>`).join('')}<a class="ct" href="#/p">${pic('🖼️')}<b>كل الصور</b><small>${window.Pictures.length} مجموعة</small></a></div></div>
   <footer>تقدّمك محفوظ في هذا المتصفح فقط. تقريب النطق بالعربية للمساعدة، والصوت هو المرجع.</footer>`;
 }
@@ -173,15 +173,23 @@ function home() {
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[.,!?؟،"']/g, '').replace(/\s+/g, ' ').trim();
 const strict = s => s.toLowerCase().normalize('NFC').replace(/[.,!?"]/g, '').replace(/\s+/g, ' ').trim();
 
+/* ---------- شرح هجين: الأستاذ يتكلم بالبرتغالية ومعها الترجمة ---------- */
+// A1: النطق العربي ظاهر · من A2: البرتغالية والترجمة · B1 وB2: تعليمات الصف فقط
+const hyLine = ([p, a], pr) => `<p class="hy">${pt(p)}${pr ? pron(p) : ''}<span class="ar">${esc(a)}</span></p>`;
+function hy(id, k, l, s) {
+  const own = window.Hybrid[id]?.[k], a1 = l.u.lv.id === 'a1'; if (own) return hyLine(own, a1);
+  if (!k || l.quick) return ''; const t = window.ClassTalk[s.w ? 'w' : s.g ? 'g' : 'p']; return hyLine(t[k % t.length], a1);
+}
+
 function lesson(id) {
   const l = byId(id); if (!l) return home();
   const i = lessons.indexOf(l), prev = lessons[i - 1], next = lessons[i + 1], rev = prev && vocab(prev).sort(() => Math.random() - .5).slice(0, 3);
   const [pT, ...ps] = l.p, tiers = ['بدائي A1', 'يومي عامي B1', 'رسمي احترافي B2'], spk = [...new Set(l.x[1].map(r => r[0]))];
   main.innerHTML = `<article class="in"><p class="crumb"><a href="#/">الرئيسية</a> / <a href="#/t/${l.u.id}">${l.u.lv.name} · ${esc(l.u.t)}</a></p>
-  <h1>${esc(l.t)}<span class="sub" lang="pt-BR" dir="ltr" style="text-align:right">${esc(l.s)}</span></h1>${l.in ? `<p class="lead">${fx(l.in)}</p>` : '<p class="lead">مدخل سريع يعطيك أساس الوحدة في جلسة واحدة.</p>'}
+  <h1>${esc(l.t)}<span class="sub" lang="pt-BR" dir="ltr" style="text-align:right">${esc(l.s)}</span></h1>${l.in ? `<p class="lead">${fx(l.in)}</p>` : '<p class="lead">مدخل سريع يعطيك أساس الوحدة في جلسة واحدة.</p>'}${hy(id, 0, l)}
   <div class="key"><b>مفتاح النطق:</b> المقطع <i class="st">الملوّن</i> هو المنبور. النون الصغيرة ${fm('(ن)')} غنّة من الأنف. ${fm('پ = [[p|pê, pato]]، ڤ = [[v|vê, vaca]]، گ = الجيم المصرية [[gato]]، ج = الجيم الشامية [[janela]]، تْش = [[tigre]]، دْج = [[cidade]].')} اضغط أي كلمة برتغالية لتسمعها.</div>
   ${rev ? `<section class="blk" style="margin-top:0"><h2>مراجعة سريعة</h2><p>هل تتذكر معنى هذه الكلمات من الدرس السابق؟ اضغط لكشفه.</p><div class="row">${rev.map(w => `<span class="row">${pt(w[0])}<button class="btn line" data-rev="${esc(plain(w[2]))}">المعنى</button></span>`).join('')}</div></section>` : ''}
-  <section class="blk"><h2>الشرح</h2>${l.sec.map(s => `<details class="acc" open><summary>${fm(s.h)}</summary><div class="bd">${(s.p || []).map(x => `<p>${fx(x)}</p>`).join('')}${s.p?.length ? mixBtn : ''}${s.g ? table(s.g[0], s.g[1], true) : ''}${s.w ? words(s.w) : ''}</div></details>`).join('')}</section>
+  <section class="blk"><h2>الشرح</h2>${l.sec.map((s, k) => `<details class="acc" open><summary>${fm(s.h)}</summary><div class="bd">${hy(id, k + 1, l, s)}${(s.p || []).map(x => `<p>${fx(x)}</p>`).join('')}${s.p?.length ? mixBtn : ''}${s.g ? table(s.g[0], s.g[1], true) : ''}${s.w ? words(s.w) : ''}</div></details>`).join('')}</section>
   ${l.mis ? `<section class="blk"><h2>أخطاء شائعة عند العرب</h2>${table(['الخطأ', 'الصواب', 'السبب'], l.mis, false, 0)}</section>` : ''}
   <section class="blk"><h2>نص اليوم: ${esc(l.x[0])}</h2><div class="row" style="margin-bottom:14px"><button class="btn" id="all">شغّل النص كاملاً</button><button class="btn line" id="hide" aria-pressed="false">إخفاء الترجمة</button></div><div class="say">${l.x[1].map(([w, p, a]) => `<div class="${spk.indexOf(w) % 2 ? 'b' : ''}">${w ? `<b dir="ltr" style="text-align:right">${esc(w)}</b>` : ''}${pt(p)}${pron(p)}<span class="ar">${esc(a)}</span></div>`).join('')}</div>${l.note ? `<p class="note">${fx(l.note)}</p>` : ''}</section>
   ${l.cul ? `<section class="blk cul"><h2>${fm(l.cul[0])}</h2><p>${fx(l.cul[1])}</p></section>` : ''}
@@ -190,7 +198,7 @@ function lesson(id) {
   <section class="blk"><h2>مصدر اليوم</h2><p><a href="${esc(l.src[2])}" target="_blank" rel="noopener">${esc(l.src[1])}</a> (${esc(l.src[0])}). ${esc(l.src[3])}</p></section>
   <section class="blk"><h2>سجّل صوتك</h2><p>سجّل سطراً من النص ثم اسمعه بجانب الأصل. التسجيل يبقى على جهازك ولا يُحفظ.</p><div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div></section>
   <section class="blk"><h2>تمرين الكتابة</h2><p>${fm(l.wr[0])}</p><label class="lbl" for="wr">إجابتك</label><textarea id="wr" rows="4" dir="ltr" lang="pt-BR" spellcheck="false">${esc(S.wr[id] || '')}</textarea><div class="row" style="margin-top:10px"><button class="btn" id="svw">احفظ الإجابة</button><button class="btn line" id="mdl">أرني إجابة نموذجية</button><button class="btn line" id="ask">انسخ طلب التصحيح</button></div><div id="mbox"></div></section>
-  <section class="blk"><h2>اختبر نفسك</h2><div id="quiz"></div></section>
+  <section class="blk"><h2>اختبر نفسك</h2><div id="quiz"></div></section>${l.quick ? '' : `<section class="blk ecall"><h2>امتحان الدرس</h2><p>نظري واختيار من متعدد وقراءة وكتابة ونطق وتعبير، بالبرتغالية مع زر مساعدة.${S.ex?.[id] ? ` أفضل نتيجة لك: ${Math.round(S.ex[id].r * 100)}%.` : ''}</p><a class="btn" href="#/e/${id}">${window.Exam.draft(id) ? 'افتح امتحانك' : 'ابدأ الامتحان'}</a></section>`}
   <section class="blk tasks"><h2>مهام اليوم</h2>${TASKS.map(([k, t]) => `<label><input type="checkbox" id="t-${k}" data-t="${k}"${st(id)[k] ? ' checked' : ''}${k === 'write' || k === 'quiz' ? ' disabled' : ''}>${t}</label>`).join('')}<div class="bar"><i id="tb"></i></div><p id="tm" role="status"></p></section>
   <nav class="pn" aria-label="التنقل بين الدروس">${prev ? `<a class="btn line" href="#/l/${prev.id}">السابق: ${esc(prev.t)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#/l/${next.id}">التالي: ${esc(next.t)}</a>` : ''}</nav></article>`;
 
@@ -207,25 +215,27 @@ function lesson(id) {
   $('#mdl').onclick = () => { $('#mbox').innerHTML = `<div class="note"><b>مثال واحد من عدة إجابات صحيحة:</b><p class="model" lang="pt-BR">${esc(l.wr[1])}</p>${`<button type="button" class="pt" dir="ltr" data-say="${esc(l.wr[1])}">${ICON}استمع</button>`}</div>`; };
   $('#ask').onclick = () => { keep(); copy(`صحّح كتابتي بالبرتغالية البرازيلية (مستوى ${l.u.lv.name}). اشرح كل خطأ بالعربية، ثم اكتب كيف يقولها برازيلي بشكل طبيعي.\nالتمرين: ${plain(l.wr[0])}\nإجابتي:\n${$('#wr').value.trim() || '(اكتب إجابتك هنا)'}`, 'نُسخ الطلب. الصقه في محادثة Claude ليصحّح كتابتك.'); };
   recorder();
-  quiz(l, r => mark('quiz', r >= .6));
+  quiz(l, r => mark('quiz', r >= .6), 'l:' + id);
 }
 
-function quiz(l, done) {
-  const box = $('#quiz'); let ans = 0, ok = 0;
+// key: مفتاح الحفظ، فتبقى إجاباتك إن خرجت في منتصف الاختبار. rnd: الأسئلة عشوائية فتُحفظ معها. l.again: أسئلة جديدة عند الإعادة
+function quiz(l, done, key, rnd) {
+  const box = $('#quiz'), DR = S.dr ||= {}; let ans = 0, ok = 0, old = false;
+  const keep = (n, v) => { if (!key || old) return; (DR[key] ||= rnd ? { q: l.q, a: {} } : { a: {} }).a[n] = v; save(); };
   box.innerHTML = l.q.map((q, n) => `<div class="q" data-n="${n}"><p>${n + 1}. ${fm(q.q)}</p>${q.s ? `<button type="button" class="btn line" data-say="${esc(q.s)}" style="margin-bottom:12px">${ICON}استمع</button>` : ''}<div class="op">${q.o ? q.o.map((o, k) => [Math.random(), k, o]).sort((a, b) => a[0] - b[0]).map(([, k, o]) => `<button type="button" data-k="${k}">${fm(o)}</button>`).join('') : q.b ? `<div class="bld" dir="ltr" aria-label="جملتك"></div><div class="bank" dir="ltr">${q.b.split(' ').filter(w => w !== '?').map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(x => `<button type="button" lang="pt-BR">${esc(x[1])}</button>`).join('')}</div><button type="button" class="chk">تحقق</button>` : `<input id="a${n}" dir="ltr" lang="pt-BR" aria-label="إجابة السؤال ${n + 1}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="chk">تحقق</button>`}</div><div role="status"></div></div>`).join('') + '<div id="res" role="status"></div>';
   const finish = (d, q, good, extra = '') => {
     ans++; if (good) ok++;
     d.lastElementChild.innerHTML = `<p class="fb ${good ? '' : 'bad'}"><b>${good ? 'صحيح.' : 'ليس تماماً.'}</b> ${extra}${!good && q.t ? `الإجابة: ${pt(q.t[0])}. ` : ''}${q.e ? fx(q.e) : `الترتيب المعتاد: ${pt(q.b.replace(' ?', '?'))}`}</p>`;
     if (ans === l.q.length) {
-      const r = ok / ans; done(r);
+      const r = ok / ans; if (!old) done(r);
       $('#res', box).innerHTML = `<div class="note"><b>نتيجتك ${ok} من ${ans}.</b> ${r === 1 ? 'ممتاز!' : r >= .6 ? 'نجحت. راجع ما أخطأت فيه.' : 'راجع الشرح ثم أعد المحاولة.'} <button class="btn line" id="again">أعد الاختبار</button></div>`;
-      $('#again', box).onclick = () => { quiz(l, done); box.scrollIntoView(); };
+      $('#again', box).onclick = () => { delete DR[key]; save(); quiz(l.again ? { ...l, ...l.again() } : l, done, key, rnd); box.scrollIntoView(); };
     }
   };
   $$('.q', box).forEach(d => {
     const q = l.q[d.dataset.n];
     if (q.o) $$('.op button', d).forEach(b => b.onclick = () => {
-      const good = b.dataset.k === '0';
+      const good = b.dataset.k === '0'; keep(d.dataset.n, b.dataset.k);
       $$('.op button', d).forEach(x => { x.disabled = true; if (x.dataset.k === '0') x.classList.add('y'); });
       if (!good) b.classList.add('n'); finish(d, q, good);
     });
@@ -234,7 +244,7 @@ function quiz(l, done) {
       d.onclick = e => { const b = e.target.closest('.bld button, .bank button'); if (b && !chk.disabled) (b.parentNode === bank ? bld : bank).append(b); };
       chk.onclick = () => {
         if (bank.children.length) return toast('استعمل كل الكلمات أولاً.');
-        chk.disabled = true; $$('.bld button', d).forEach(b => b.disabled = true);
+        keep(d.dataset.n, $$('button', bld).map(b => b.textContent)); chk.disabled = true; $$('.bld button', d).forEach(b => b.disabled = true);
         finish(d, q, $$('button', bld).map(b => b.textContent).join(' ') === q.b.replace(' ?', ''));
       };
     }
@@ -242,11 +252,17 @@ function quiz(l, done) {
       const inp = $('.op input', d), go = () => {
         if (!inp.value.trim() || inp.disabled) return;
         const exact = q.t.some(t => strict(t) === strict(inp.value)), near = q.t.some(t => fold(t) === fold(inp.value));
-        inp.disabled = $('.chk', d).disabled = true;
+        keep(d.dataset.n, inp.value); inp.disabled = $('.chk', d).disabled = true;
         finish(d, q, near, near && !exact ? `انتبه للعلامات، الكتابة الدقيقة: ${pt(q.t[0])}. ` : '');
       };
       $('.chk', d).onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
     }
+    const v = key && DR[key]?.a[d.dataset.n]; if (v == null) return;
+    old = true;
+    if (q.o) $(`.op button[data-k="${v}"]`, d)?.click();
+    else if (q.b && Array.isArray(v)) { v.forEach(w => { const b = $$('.bank button', d).find(x => x.textContent === w); if (b) $('.bld', d).append(b); }); $('.chk', d).click(); }
+    else if (q.t) { $('.op input', d).value = v; $('.chk', d).click(); }
+    old = false;
   });
 }
 
@@ -298,9 +314,10 @@ const windex = new Map();
 lessons.forEach(l => vocab(l).forEach(w => { if (!windex.has(w[0])) windex.set(w[0], { w, l, x: fold(w[0].split('|')[0] + ' ' + plain(w[2])) }); }));
 function search(q) {
   const f = fold(q), ws = [...windex.values()].filter(o => o.x.includes(f)).slice(0, 24), ls = index.filter(o => o.x.includes(f)), us = units.filter(u => fold(u.t + ' ' + u.subs.join(' ')).includes(f)), gs = window.G.filter(c => fold(plain([c.gr, c.t, c.s, c.in, ...c.sec.flatMap(s => [s.h, ...s.p, ...(s.x || []).flat(), ...(s.g ? s.g[1].flat() : [])])].join(' '))).includes(f)), vs = window.Verbs.all.filter(v => fold(v.inf + ' ' + v.ar + ' ' + Object.values(v.c).flat().join(' ')).includes(f)).slice(0, 12);
+  const acs = window.Academic.find(q).filter(w => !ws.some(o => o.w[0] === w.p)).slice(0, 12);
   const ims = window.Pictures.flatMap(c => c.w).filter(w => fold(w.p + ' ' + w.a).includes(f) && !ws.some(o => picOf(o.w[0], o.w[2]) === w)).slice(0, 12);
   $('#tt').innerHTML = $('#tn').innerHTML = '';
-  main.innerHTML = `<div class="in"><h1>نتائج: ${esc(q)}</h1>${ims.length ? `<section class="blk"><h2>صور</h2>${words(ims.map(w => [w.p, Pron.text(w.p), w.a]))}</section>` : ''}${ws.length ? `<section class="blk"><h2>كلمات</h2>${words(ws.map(o => o.w))}</section>` : ''}${ls.length ? `<section class="blk"><h2>دروس</h2><ul class="list">${ls.map(({ l }) => `<li><a href="#/l/${l.id}">${esc(l.t)}<small>${l.u.lv.name}</small></a></li>`).join('')}</ul></section>` : ''}${us.length ? `<section class="blk"><h2>وحدات</h2><ul class="list">${us.map(u => `<li><a href="#/u/${u.id}">${esc(u.t)}<small>${u.lv.name}</small></a></li>`).join('')}</ul></section>` : ''}${gs.length ? `<section class="blk"><h2>قواعد</h2><ul class="list">${gs.map(c => `<li><a href="#/g/${c.id}">${esc(c.t)}<small>${c.lv}</small></a></li>`).join('')}</ul></section>` : ''}${vs.length ? `<section class="blk"><h2>أفعال</h2><ul class="list">${vs.map(v => `<li><a href="#/v/${encodeURIComponent(v.inf)}"><bdi>${v.inf}</bdi><small>${esc(v.ar)}</small></a></li>`).join('')}</ul></section>` : ''}${ims.length + ws.length + ls.length + us.length + gs.length + vs.length ? '' : '<p class="lead">لا نتائج. جرّب كلمة أقصر، أو استعمل المترجم.</p><button class="btn" data-tr>افتح المترجم</button>'}</div>`;
+  main.innerHTML = `<div class="in"><h1>نتائج: ${esc(q)}</h1>${ims.length ? `<section class="blk"><h2>صور</h2>${words(ims.map(w => [w.p, Pron.text(w.p), w.a]))}</section>` : ''}${ws.length ? `<section class="blk"><h2>كلمات</h2>${words(ws.map(o => o.w))}</section>` : ''}${acs.length ? `<section class="blk"><h2>أكاديمي</h2>${window.Academic.cards(acs, true)}</section>` : ''}${ls.length ? `<section class="blk"><h2>دروس</h2><ul class="list">${ls.map(({ l }) => `<li><a href="#/l/${l.id}">${esc(l.t)}<small>${l.u.lv.name}</small></a></li>`).join('')}</ul></section>` : ''}${us.length ? `<section class="blk"><h2>وحدات</h2><ul class="list">${us.map(u => `<li><a href="#/u/${u.id}">${esc(u.t)}<small>${u.lv.name}</small></a></li>`).join('')}</ul></section>` : ''}${gs.length ? `<section class="blk"><h2>قواعد</h2><ul class="list">${gs.map(c => `<li><a href="#/g/${c.id}">${esc(c.t)}<small>${c.lv}</small></a></li>`).join('')}</ul></section>` : ''}${vs.length ? `<section class="blk"><h2>أفعال</h2><ul class="list">${vs.map(v => `<li><a href="#/v/${encodeURIComponent(v.inf)}"><bdi>${v.inf}</bdi><small>${esc(v.ar)}</small></a></li>`).join('')}</ul></section>` : ''}${acs.length + ims.length + ws.length + ls.length + us.length + gs.length + vs.length ? '' : '<p class="lead">لا نتائج. جرّب كلمة أقصر، أو استعمل المترجم.</p><button class="btn" data-tr>افتح المترجم</button>'}</div>`;
 }
 $('#find').oninput = e => { const q = e.target.value.trim(); stop(); fold(q).length > 1 ? search(q) : q || route(); };
 $('#find').onkeydown = e => { if (e.key === 'Enter') menu(false); };
@@ -392,5 +409,5 @@ addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && lo
 const ar = () => { document.documentElement.classList.toggle('noar', !!S.noar); $('#noar').checked = !!S.noar; };
 $('#noar').onchange = e => { S.noar = e.target.checked; save(); ar(); };
 ar();
-window.Core = { tree, isDone, lessons, units, byId, index, windex, plain, drawer, translateChunk, fx, pic, picOf, spell, mixBtn, letterSay, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speak, speakAll, stop, fold, strict, recorder, Rec, route, recHTML: '<div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div>' };
+window.Core = { hyLine, tree, isDone, lessons, units, byId, index, windex, plain, drawer, translateChunk, fx, pic, picOf, spell, mixBtn, letterSay, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speak, speakAll, stop, fold, strict, recorder, Rec, route, recHTML: '<div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div>' };
 })();
