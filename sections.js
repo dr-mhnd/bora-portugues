@@ -1,6 +1,6 @@
 // أقسام: القواعد (g) · الأفعال (v) · القراءة (r)
 (() => {
-const { $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speakAll, stop, fold, strict, recorder, Rec, route, recHTML } = window.Core;
+const { fx, pic, picOf, mixBtn, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speakAll, stop, fold, strict, recorder, Rec, route, recHTML } = window.Core;
 const G = window.G, VB = window.Verbs, RD = window.Reading;
 S.gram ||= {}; S.vs ||= { n: 0, ok: 0 }; S.read ||= {};
 const order = ['A1', 'A2', 'B1', 'B2'];
@@ -14,9 +14,9 @@ function grammar(id) {
     return;
   }
   const i = G.indexOf(c), pv = G[i - 1], nx = G[i + 1];
-  main.innerHTML = `<article class="in"><p class="crumb"><a href="#/g">القواعد</a> / ${c.gr} · ${c.lv}</p><h1>${esc(c.t)}<span class="sub" lang="pt-BR" dir="ltr" style="text-align:right">${esc(c.s)}</span></h1><p class="lead">${fm(c.in)}</p>
-  <section>${c.sec.map(s => `<details class="acc" open><summary>${fm(s.h)}</summary><div class="bd">${s.p.map(x => `<p>${fm(x)}</p>`).join('')}${s.g ? table(s.g[0], s.g[1], true) : ''}${s.x ? exs(s.x) : ''}</div></details>`).join('')}</section>
-  <section class="blk"><h2>أخطاء شائعة عند العرب</h2>${table(['الخطأ', 'الصواب', 'السبب'], c.mis.map(([w, ...r]) => [w.replace(/\[\[([^|\]]+).*?\]\]/g, '\u2068$1\u2069'), ...r]))}</section>
+  main.innerHTML = `<article class="in"><p class="crumb"><a href="#/g">القواعد</a> / ${c.gr} · ${c.lv}</p><h1>${esc(c.t)}<span class="sub" lang="pt-BR" dir="ltr" style="text-align:right">${esc(c.s)}</span></h1><p class="lead">${fx(c.in)}</p>
+  <section>${c.sec.map(s => `<details class="acc" open><summary>${fm(s.h)}</summary><div class="bd">${s.p.map(x => `<p>${fx(x)}</p>`).join('')}${s.p.length ? mixBtn : ''}${s.g ? table(s.g[0], s.g[1], true) : ''}${s.x ? exs(s.x) : ''}</div></details>`).join('')}</section>
+  <section class="blk"><h2>أخطاء شائعة عند العرب</h2>${table(['الخطأ', 'الصواب', 'السبب'], c.mis.map(([w, ...r]) => [w.replace(/\[\[([^|\]]+).*?\]\]/g, '\u2068$1\u2069'), ...r]), false, 0)}</section>
   <section class="blk"><h2>تدريب</h2><div id="quiz"></div></section>
   <nav class="pn" aria-label="التنقل بين الفصول">${pv ? `<a class="btn line" href="#/g/${pv.id}">السابق: ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a class="btn" href="#/g/${nx.id}">التالي: ${esc(nx.t)}</a>` : ''}</nav></article>`;
   quiz(c, r => { S.gram[c.id] = Math.max(r, S.gram[c.id] || 0); save(); });
@@ -85,9 +85,9 @@ function listen(btn) {
 const line = (p, a, showSyl) => { const clean = p.replace(/ \/ /g, ' '); return `<div class="rd">${pt(clean)}${showSyl ? `<div>${(clean.match(Pron.RE) || []).map(syl).join(' ')}</div>` : ''}${p.includes(' / ') ? `<span class="heard">${esc(p).replace(/ \/ /g, ' <b class="m" style="text-decoration:none">|</b> ')}</span>` : ''}${pron(clean)}${a ? `<span class="ar">${esc(a)}</span>` : ''}<div class="row"><button class="btn line" data-want="${esc(clean)}">اقرأ وافحص نطقي</button></div><div class="res" role="status"></div></div>`; };
 function reading(tab) {
   const [t, n] = (tab || 'silabas').split('~'), T = TABS.find(x => x[0] === t) || TABS[0]; let b = '';
-  if (T[0] === 'silabas') b = `<p>اضغط المقطع، اسمعه، ثم كرّره بصوت عالٍ. ابدأ بصف واحد في اليوم.</p>${RD.grid.map(([h, d, s]) => `<h3>${h}</h3><p>${d}</p><div class="syls">${s.map(pt).join('')}</div>`).join('')}`;
-  if (T[0] === 'metodo') b = `<p>ست خطوات تقرأ بها أي كلمة لم ترها من قبل. البرتغالية تُقرأ كما تُكتب تقريباً، فالقواعد تكفيك في معظم الكلمات.</p><ol class="steps">${RD.steps.map(([h, d, w]) => `<li><h3>${h}</h3><p>${d}</p><div>${syl(w)} ${pt(w)} ${pron(w)}</div></li>`).join('')}</ol><p>قواعد كل حرف بالتفصيل في <a href="#/u/a1-1">وحدة الأصوات والحروف</a>.</p>`;
-  if (T[0] === 'palavras') b = `<p>حاول أن تقرأ الكلمة قبل أن تسمعها. المقطع الملوّن هو المنبور.</p>${RD.words.map(([h, ws]) => `<h3>${h}</h3><div class="words">${ws.map(x => { const [w, a] = x.split('|'); return `<div>${syl(w)}${pt(w)}${pron(w)}<small>${esc(a)}</small></div>`; }).join('')}</div>`).join('')}`;
+  if (T[0] === 'silabas') b = `<p>اضغط المقطع، اسمعه، ثم كرّره بصوت عالٍ. ابدأ بصف واحد في اليوم.</p>${RD.grid.map(([h, d, s]) => `<h3>${fx(h)}</h3><p>${fx(d)}</p><div class="syls">${s.map(pt).join('')}</div>`).join('')}`;
+  if (T[0] === 'metodo') b = `<p>ست خطوات تقرأ بها أي كلمة لم ترها من قبل. البرتغالية تُقرأ كما تُكتب تقريباً، فالقواعد تكفيك في معظم الكلمات.</p><ol class="steps">${RD.steps.map(([h, d, w]) => `<li><h3>${h}</h3><p>${fx(d)}</p><div>${syl(w)} ${pt(w)} ${pron(w)}</div></li>`).join('')}</ol><p>قواعد كل حرف بالتفصيل في <a href="#/u/a1-1">وحدة الأصوات والحروف</a>.</p>`;
+  if (T[0] === 'palavras') b = `<p>حاول أن تقرأ الكلمة قبل أن تسمعها. المقطع الملوّن هو المنبور.</p>${RD.words.map(([h, ws]) => `<h3>${h}</h3><div class="words">${ws.map(x => { const [w, a] = x.split('|'), g = picOf(w, a); return `<div${g ? ' class="hp"' : ''}>${g ? pic(g.e, 64) : ''}${syl(w)}${pt(w)}${pron(w)}<small>${esc(a)}</small></div>`; }).join('')}</div>`).join('')}`;
   if (T[0] === 'frases') b = `<p>الخط الأحمر مكان النفَس. اقرأ ما بينه دفعة واحدة وصِل الكلمات: s في آخر الكلمة قبل حركة تُنطق z. والنطق المكتوب هنا لكل كلمة وحدها.</p>${RD.sentences.map(([p, a]) => line(p, a)).join('')}`;
   if (T[0] === 'textos') {
     const x = RD.texts[n];
@@ -104,6 +104,7 @@ function reading(tab) {
   if ($('#rg')) { const run = () => { $('#ro').innerHTML = ($('#rt').value.match(/[^.!?\n]+[.!?]*/g) || []).map(s => s.trim()).filter(Boolean).slice(0, 60).map(s => line(s, '', true)).join(''); bind(); }; $('#rg').onclick = run; run(); }
 }
 addEventListener('hashchange', () => rec?.r.abort());
+window.Core.syl = syl;
 window.Sections = { g: grammar, v: verbs, r: reading };
 if (/^#\/[grv](\/|$)/.test(location.hash)) route();
 })();
