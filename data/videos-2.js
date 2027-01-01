@@ -4,7 +4,7 @@
 //   تحته شرح الأستاذ (اختياري، ويتوقف عنده الأستاذ وحده):  >كلامه بالبرتغالية|ترجمته|لماذا نقولها|كلام الشارع|ترجمته|القاعدة|الثقافة
 //   السطر الذي بلا شرح مكتوب يأخذ شرحاً آلياً لأفعاله وكلماته. الشخصيات بأشكالها في data/cast.js
 {
-const ep = (id, lv, tag, e, t, pt, intro, scene, A, B, text, q) => {
+const ep = window.videoEp = (id, lv, tag, e, t, pt, intro, scene, A, B, text, q) => {
   const l = [];
   text.trim().split('\n').forEach(s => {
     if (s[0] !== '>') { const [w, p, a, e] = s.split('|'); return l.push({ w, p, a, e }); }
