@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أكاديمية بورا للبرتغالية البرازيلية</title>
+<meta name="description" content="تعلّم البرتغالية البرازيلية بالعربية من A1 إلى B2: دروس مفصّلة، نطق لكل كلمة، اختبارات، ومترجم صوتي.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a6b4a'/%3E%3Cpath d='M4 20q6-9 12 0t12 0' fill='none' stroke='%23f4b91a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try{const t=JSON.parse(localStorage.getItem('bora-pt')||'{}').theme;document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+</head>
+<body>
+<a class="skip" href="#main">انتقل إلى المحتوى</a>
+<header class="top">
+  <button id="menu" class="ic" aria-label="قائمة المنهج" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="logo" href="#/"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 8q7.500-10 15 0t15 0M1 17q7.500-10 15 0t15 0"/></svg>بورا</a>
+  <nav aria-label="الأقسام"><a href="#/">الدروس</a><a href="#/r">القراءة</a><a href="#/g">القواعد</a><a href="#/v">الأفعال</a><a href="#/review">البطاقات</a></nav>
+  <span class="sp"></span>
+  <button id="speed" class="chip" aria-label="سرعة الصوت"></button>
+  <button id="theme" class="ic" aria-label="تبديل الوضع الداكن"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+  <button id="openTr" class="btn gold" aria-controls="tr" aria-expanded="false">المترجم</button>
+</header>
+<div class="shell">
+  <aside id="side" aria-label="شجرة المنهج">
+    <nav class="snav" aria-label="أقسام الموقع"><a href="#/">الدروس</a><a href="#/r">القراءة</a><a href="#/g">القواعد</a><a href="#/v">الأفعال</a><a href="#/review">البطاقات</a></nav>
+    <label class="lbl" for="find">ابحث في الدروس والكلمات</label>
+    <input id="find" type="search" placeholder="مثال: خبز، estar، النبر" autocomplete="off">
+    <label class="tog"><input type="checkbox" id="noar"> إخفاء النطق المكتوب بالعربية</label>
+    <div id="tree"></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<section id="tr" aria-label="المترجم" inert>
+  <div class="trh"><h2>المترجم</h2><button id="closeTr" class="ic" aria-label="إغلاق المترجم"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dirs"><b id="from"></b><button id="swap" class="ic" aria-label="تبديل اللغتين"><svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><b id="to"></b></div>
+  <label class="lbl" for="src">النص</label>
+  <textarea id="src" rows="4" maxlength="2000"></textarea>
+  <div class="row">
+    <button id="go" class="btn">ترجم</button>
+    <button id="mic" class="btn line"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>تكلّم</span></button>
+    <button id="clr" class="btn line">مسح</button>
+    <select id="dia" aria-label="لهجة التعرف على الصوت العربي"><option value="ar-SA">عربي (السعودية)</option><option value="ar-EG">عربي (مصر)</option><option value="ar-JO">عربي (الأردن)</option></select>
+  </div>
+  <p id="trs" role="status"></p>
+  <div id="out" aria-live="polite"></div>
+  <div class="row"><button id="sayOut" class="btn line" disabled>استمع</button><button id="cp" class="btn line" disabled>نسخ</button></div>
+  <p class="fine">الترجمة آلية عبر خدمة MyMemory المجانية، ونصّك يُرسل إليها. والتعرّف على الصوت يجري عبر خدمة متصفحك. لا تُدخل معلومات خاصة أو بيانات مرضى.</p>
+</section>
+<div id="toast" role="status"></div>
+<script src="data/curriculum.js"></script>
+<script src="data/quick-a1.js"></script>
+<script src="data/quick-a2.js"></script>
+<script src="data/quick-b.js"></script>
+<!-- ملفات الوحدات الكاملة: أضف سطراً لكل وحدة جديدة -->
+<script src="data/a1-u1.js"></script>
+<!-- القواعد والأفعال والقراءة -->
+<script src="data/grammar-1.js"></script>
+<script src="data/grammar-2.js"></script>
+<script src="data/grammar-3.js"></script>
+<script src="data/verbs.js"></script>
+<script src="data/reading.js"></script>
+<script src="pron.js"></script>
+<script src="app.js"></script>
+<script src="sections.js"></script>
+</body>
+</html>
