@@ -20,7 +20,7 @@ const fm = s => String(s).split(/(\[\[.+?\]\])/).map(x => x.startsWith('[[') ? p
   : esc(x).replace(/\*([^*]+)\*/g, '<i class="st">$1</i>').replace(/\(ن\)/g, '<sup class="nz">ن</sup>')).join('');
 const plain = s => String(s).replace(/\[\[([^|\]]+).*?\]\]/g, '$1').replace(/\*/g, '');
 const table = (h, rows, ltr) => `<div class="scroll"${ltr ? ' dir="ltr"' : ''}><table${ltr ? ' dir="ltr"' : ''}><thead><tr>${h.map(x => `<th>${fm(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${fm(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const pron = s => `<span class="pr">${fm(Pron.text(s))}</span>`;
+const pron = s => `<span class="pr">${fm(Pron.text(s.split('|').pop()))}</span>`;
 const exs = x => `<div class="exs">${x.map(([p, a]) => `<div>${pt(p)}${pron(p.split('|').pop())}<span class="ar">${fm(a)}</span></div>`).join('')}</div>`;
 const words = w => `<div class="words">${w.map(([p, r, a]) => `<div>${pt(p)}<span class="pr">${fm(r)}</span><small>${fm(a)}</small></div>`).join('')}</div>`;
 
