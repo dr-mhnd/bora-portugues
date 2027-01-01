@@ -223,5 +223,5 @@ function player(v) {
   st.closest('.vp').classList.toggle('nopr', !O.pr); paint(); btn();
 }
 window.Sections.w = id => { kill(); const v = id && get(id); v ? player(v) : id === 'real' ? real() : library(); };
-window.Videos = { all: ALL, get, teach, questions, find: f => ALL.filter(v => fold(v.t + ' ' + v.pt + ' ' + v.tag).includes(f)), list: l => `<ul class="list">${l.map(v => `<li><a href="#/w/${v.id}">${esc(v.t)}<small>${v.lv} · ${v.tag}</small></a></li>`).join('')}</ul>` };
+window.Videos = { all: ALL, get, mean, who, teach, questions, find: f => ALL.filter(v => fold(v.t + ' ' + v.pt + ' ' + v.tag).includes(f)), list: l => `<ul class="list">${l.map(v => `<li><a href="#/w/${v.id}">${esc(v.t)}<small>${v.lv} · ${v.tag}</small></a></li>`).join('')}</ul>` };
 })();

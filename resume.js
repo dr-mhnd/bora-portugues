@@ -1,7 +1,7 @@
 // يحفظ مكانك داخل كل صفحة ويعيدك إليه، ويتذكر آخر صفحة كنت فيها.
 (() => {
 const { $, $$, S, save, main } = window.Core; S.ps ||= {};
-const HUB = /^#\/(|t|a|p|f|c|w|w\/real|review|t\/[ab]\d-\d+)$/, key = () => location.hash || '#/';
+const HUB = /^#\/(|t|a|p|f|c|w|w\/real|review|d\/\w+|t\/[ab]\d-\d+)$/, key = () => location.hash || '#/';
 const marks = () => $$('h1,h2,h3,summary,p,.q,.say>div,.acd', main).filter(e => e.offsetParent);
 let t, lock = false;
 function keep() {

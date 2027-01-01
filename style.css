@@ -171,3 +171,11 @@ main{padding-bottom:110px}
 @media(max-width:760px) and (min-height:640px){.stage{position:sticky;top:64px;z-index:5}}
 @media(prefers-reduced-motion:reduce){.toon *,.stage *{animation:none!important}}
 @media(max-width:760px){body:has(.stage) #ask0{display:none}.tabs.tgs{flex-wrap:nowrap;overflow-x:auto}.tgs button{flex:none}}
+/* حصة اليوم */
+.day .hy{margin:0 0 4px}.day h2{font-size:23px;line-height:1.6}.dayl small+b+small{margin-top:2px}.dayi{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 18px}.dayi section{background:var(--soft);border-radius:20px;padding:16px 20px}.dayi h3{margin:0 0 10px}.dayi p{margin:10px 0 0;font-size:16px}
+.wk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.wk small{display:block;font-size:13px;color:var(--mut)}.wk i{display:grid;place-items:center;height:36px;border-radius:10px;background:var(--card);border:1.500px solid var(--ln);font-style:normal;font-weight:700}.wk .ok i{background:var(--em);border-color:var(--em);color:var(--card)}.wk .now i{border-color:var(--em)}
+.dts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.dts a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.500px solid var(--ln)}.dts a.ok{background:var(--gs);border-color:var(--em)}.dts [aria-current]{outline:2.500px solid var(--em);outline-offset:1px}.dts .pic{width:26px;height:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nw{white-space:nowrap}.in:has(.rtx,#dn,#sm){padding-bottom:110px}.rtx{margin-top:10px}.rl p{max-width:none;margin:0}.rl>small{color:var(--mut);font-weight:700}.rl>p[lang]{text-align:left;font:500 22px/1.9 Inter,sans-serif}.rw{font:inherit;color:inherit;background:none;border:0;border-bottom:1.500px dotted var(--ln);padding:0;cursor:pointer}.rw:hover,.rw.on{background:var(--gs);border-color:var(--em)}.rm{background:var(--gs);border-radius:10px;padding:4px 12px}.rl:has(.rp.on){background:var(--gs);border-radius:12px}
+.lk{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;color:var(--mut)}#sm .tbox h2{margin-top:0}
+@media(max-width:700px){.dayi{grid-template-columns:1fr}.rl>p[lang]{font-size:20px}}
