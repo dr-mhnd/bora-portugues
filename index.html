@@ -18,7 +18,7 @@
 <header class="top">
   <button id="menu" class="ic" aria-label="قائمة المنهج" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="logo" href="#/"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 8q7.500-10 15 0t15 0M1 17q7.500-10 15 0t15 0"/></svg>بورا</a>
-  <nav aria-label="الأقسام"><a href="#/t">مع الأستاذ</a><a href="#/a">أكاديمي</a><a href="#/">الرئيسية</a><a href="#/review">البطاقات</a><a href="#/p">الصور</a><a href="#/f">المحادثات</a><a href="#/c">المقاطع</a><a href="#/g">القواعد</a></nav>
+  <nav aria-label="الأقسام"><a href="#/t">مع الأستاذ</a><a href="#/a">أكاديمي</a><a href="#/">الرئيسية</a><a href="#/review">البطاقات</a><a href="#/p">الصور</a><a href="#/f">المحادثات</a><a href="#/w">مقاطع فيديو</a><a href="#/c">من الواقع</a><a href="#/g">القواعد</a></nav>
   <span class="sp"></span>
   <button id="speed" class="chip" aria-label="سرعة الصوت"></button>
   <button id="theme" class="ic" aria-label="تبديل الوضع الداكن"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
@@ -26,7 +26,7 @@
 </header>
 <div class="shell">
   <aside id="side" aria-label="شجرة المنهج">
-    <nav class="snav" aria-label="أقسام الموقع"><a href="#/t">مع الأستاذ</a><a href="#/a">أكاديمي</a><a href="#/">الرئيسية</a><a href="#/review">البطاقات</a></nav><details class="free"><summary>تدريب حر</summary><nav class="snav" aria-label="تدريب حر"><a href="#/b">الحروف</a><a href="#/s">أسرار النطق</a><a href="#/p">الصور</a><a href="#/m">تركيب الجمل</a><a href="#/f">المحادثات</a><a href="#/c">المقاطع</a><a href="#/r">القراءة</a><a href="#/g">القواعد</a><a href="#/v">الأفعال</a></nav></details>
+    <nav class="snav" aria-label="أقسام الموقع"><a href="#/t">مع الأستاذ</a><a href="#/a">أكاديمي</a><a href="#/w">مقاطع فيديو</a><a href="#/">الرئيسية</a><a href="#/review">البطاقات</a></nav><details class="free"><summary>تدريب حر</summary><nav class="snav" aria-label="تدريب حر"><a href="#/b">الحروف</a><a href="#/s">أسرار النطق</a><a href="#/p">الصور</a><a href="#/m">تركيب الجمل</a><a href="#/f">المحادثات</a><a href="#/c">من الواقع</a><a href="#/r">القراءة</a><a href="#/g">القواعد</a><a href="#/v">الأفعال</a></nav></details>
     <label class="lbl" for="find">ابحث في الدروس والكلمات</label>
     <input id="find" type="search" placeholder="مثال: خبز، estar، النبر" autocomplete="off">
     <label class="tog"><input type="checkbox" id="noar"> إخفاء النطق المكتوب بالعربية</label>
@@ -106,6 +106,12 @@
 <script src="data/phrases.js"></script>
 <script src="data/clips.js"></script>
 <script src="data/hybrid.js"></script>
+<script src="data/hybrid-b.js"></script>
+<!-- مقاطع فيديو: الحلقات المكتوبة ثم الشخصيات ثم فيديوهات يوتيوب -->
+<script src="data/videos.js"></script>
+<script src="data/videos-2.js"></script>
+<script src="data/cast.js"></script>
+<script src="data/videos-real.js"></script>
 <!-- أكاديمي -->
 <script src="data/academic-1.js"></script>
 <script src="data/academic-2.js"></script>
@@ -118,6 +124,8 @@
 <script src="teach.js"></script>
 <script src="academic.js"></script>
 <script src="exam.js"></script>
+<script src="video-art.js"></script>
+<script src="videos.js"></script>
 <script src="tutor.js"></script>
 <script src="resume.js"></script>
 <script src="chat.js"></script>
