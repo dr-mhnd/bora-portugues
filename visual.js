@@ -6,11 +6,11 @@ ALL.forEach(w => { if (!byN.has(w.n)) byN.set(w.n, w); });
 S.pic ||= {};
 const mixUp = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const syls = w => (w.match(Pron.RE) || []).map(syl).join(' ');
-const card = w => `<div class="pc"><button type="button" class="im" data-say="${esc(w.p)}" aria-label="استمع إلى: ${esc(w.a)}">${pic(w.e)}</button>${pt(w.p)}<div>${syls(w.n)}</div>${pron(w.p)}<b class="ar">${esc(w.a)}</b><button type="button" class="btn line sm" data-sp="${esc(w.n)}">هجّئ الكلمة</button><div class="tiles" dir="ltr"></div></div>`;
+const card = w => `<div class="pc"><button type="button" class="im" data-say="${esc(w.p)}" aria-label="استمع إلى: ${esc(w.a)}">${pic(w.e)}</button>${pt(w.p)}<div>${syls(w.n)}</div>${pron(w.p)}<b class="ar">${esc(w.a)}</b><button type="button" class="btn line sm" data-sp="${esc(w.n)}">هجّئ الكلمة</button><a class="sm2" href="#/c/${encodeURIComponent(w.n)}">في مقطع حقيقي</a><div class="tiles" dir="ltr"></div></div>`;
 // التهجئة: كل حرف باسمه ثم الكلمة كاملة
 main.addEventListener('click', e => {
   const b = e.target.closest('[data-sp]'); if (!b) return;
-  const t = b.nextElementSibling, w = b.dataset.sp;
+  const t = $('.tiles', b.parentElement), w = b.dataset.sp;
   t.innerHTML = [...w].filter(c => c !== ' ').map(c => `<button type="button" data-say="${esc(spell(c))}">${esc(c)}</button>`).join('');
   speakAll([...$$('button', t), $('.im', b.parentElement) || b.parentElement.querySelector('.pt')]);
 });
@@ -93,7 +93,7 @@ function letters(id) {
   const x = L.find(y => y.l === id);
   if (!x) {
     const grid = a => `<div class="lts">${a.map(y => { const w = first(y); return `<div><button type="button" class="im" data-say="${esc(letterSay(y.l))}" aria-label="استمع إلى الحرف ${y.l} ومثاله"><b dir="ltr">${both(y.l)}</b>${pic(w.e)}<span lang="pt-BR" dir="ltr">${esc(w.n)}</span><small>${esc(w.a)}</small></button><a href="#/b/${encodeURIComponent(y.l)}">كيف يُلفظ؟</a></div>`; }).join('')}</div>`;
-    main.innerHTML = `<div class="in"><h1>الحروف</h1><p class="lead">اضغط الحرف لتسمع اسمه ثم كلمة تبدأ به أو تحتويه. وافتح «كيف يُلفظ؟» لتتعلم كل أصواته بأمثلة مصورة.</p><div class="row"><button class="btn" id="lall">شغّل كل الحروف</button></div><h2 style="margin-top:24px">الأبجدية</h2>${grid(L.slice(0, 26))}<h2>حروف مركبة وأصوات من الأنف</h2>${grid(L.slice(26))}</div>`;
+    main.innerHTML = `<div class="in"><h1>الحروف</h1><p class="lead">اضغط الحرف لتسمع اسمه ثم كلمة تبدأ به أو تحتويه. وافتح «كيف يُلفظ؟» لتتعلم كل أصواته بأمثلة مصورة. ولقواعد الحروف الصامتة والمركبة افتح <a href="#/s">أسرار النطق</a>.</p><div class="row"><button class="btn" id="lall">شغّل كل الحروف</button></div><h2 style="margin-top:24px">الأبجدية</h2>${grid(L.slice(0, 26))}<h2>حروف مركبة وأصوات من الأنف</h2>${grid(L.slice(26))}</div>`;
     $('#lall').onclick = () => speakAll($$('.lts .im'));
     return;
   }

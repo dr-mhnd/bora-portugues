@@ -104,7 +104,7 @@ function reading(tab) {
   if ($('#rg')) { const run = () => { $('#ro').innerHTML = ($('#rt').value.match(/[^.!?\n]+[.!?]*/g) || []).map(s => s.trim()).filter(Boolean).slice(0, 60).map(s => line(s, '', true)).join(''); bind(); }; $('#rg').onclick = run; run(); }
 }
 addEventListener('hashchange', () => rec?.r.abort());
-window.Core.syl = syl;
+window.Core.syl = syl; window.Core.listen = listen;
 window.Sections = { g: grammar, v: verbs, r: reading };
 if (/^#\/[grv](\/|$)/.test(location.hash)) route();
 })();

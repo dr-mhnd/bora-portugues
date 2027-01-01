@@ -161,11 +161,12 @@ const SCENE = `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" 
 
 function home() {
   const core = lessons.filter(l => !l.quick), next = core.find(l => !isDone(l.id)) || core[0];
+  const fc = window.Classes.findIndex((_, i) => !(S.cl?.[i + 1] >= .6)), nc = fc < 0 ? window.Classes.length - 1 : fc;
   const began = Object.keys(S.done).length, wc = new Set(lessons.flatMap(l => vocab(l).map(w => w[0]))).size;
-  main.innerHTML = `<section class="hero">${SCENE}<div class="tx"><h1>تكلّم البرتغالية كما يتكلمها البرازيليون</h1><p>شرح مفصّل بالعربية، وصوت لكل كلمة، من أول حرف حتى مستوى B2.</p><div class="row"><a class="btn gold" href="#/l/${next.id}">${began ? 'أكمل' : 'ابدأ'}: ${esc(next.t)}</a><a class="btn line" href="#/p">تعلّم بالصور</a></div></div></section>
+  main.innerHTML = `<section class="hero">${SCENE}<div class="tx"><h1>تكلّم البرتغالية كما يتكلمها البرازيليون</h1><p>شرح مفصّل بالعربية، وصوت لكل كلمة، من أول حرف حتى مستوى B2.</p><div class="row"><a class="btn gold" href="#/t/${nc + 1}">${nc ? 'أكمل' : 'ابدأ'} مع الأستاذ: الحصة ${nc + 1}</a><a class="btn line" href="#/l/${next.id}">${began ? 'أكمل الدروس' : 'المنهج المفصّل'}</a></div></div></section>
   <div class="in"><div class="stats"><div><b>${lessons.filter(l => isDone(l.id)).length} / ${lessons.length}</b><span>دروس أنجزتها</span></div><div><b>${units.length}</b><span>وحدة في المنهج</span></div><div><b>${wc}</b><span>كلمة وعبارة بالصوت</span></div></div>
   <h2>ابدأ بالصور والحروف</h2><p>اضغط الصورة واسمع اسمها. للصغار والكبار.</p><div class="cts"><a class="ct" href="#/b">${pic('🔤')}<b>الحروف</b><small lang="pt-BR" dir="ltr">O alfabeto</small></a>${window.Pictures.filter(c => 'animais frutas comida casa pessoas cores numeros transporte roupas'.includes(c.id)).map(c => `<a class="ct" href="#/p/${c.id}">${pic(c.w[0].e)}<b>${c.ar}</b><small lang="pt-BR" dir="ltr">${c.pt}</small></a>`).join('')}<a class="ct" href="#/p">${pic('🖼️')}<b>كل الصور</b><small>${window.Pictures.length} مجموعة</small></a></div>
-  <h2 style="margin-top:36px">أدواتك</h2><div class="units tools"><a href="#/r"><b>تعلّم القراءة</b><small>من المقطع إلى النص، مع فحص نطقك</small></a><a href="#/g"><b>مرجع القواعد</b><small>${window.G.length} فصلاً: السؤال، الضمائر، الإضافة، حروف الجر، الأفعال...</small></a><a href="#/v"><b>مصرّف الأفعال</b><small>${window.Verbs.all.length} فعلاً في كل الأزمنة، مع تدريب بلا نهاية</small></a></div>
+  <h2 style="margin-top:36px">أدواتك</h2><div class="units tools"><a href="#/t"><b>مع الأستاذ</b><small>${window.Classes.length} حصة بالترتيب، من الصفر حتى أول محادثة كاملة</small></a><a href="#/s"><b>أسرار النطق</b><small>الحروف الصامتة والمركبة والمتغيرة، ومختبر يحلل أي كلمة</small></a><a href="#/m"><b>تركيب الجمل</b><small>بدّل الفاعل والفعل والزمن واسمع الجملة</small></a><a href="#/f"><b>جمل يومية ومحادثات</b><small>جمل ثابتة تحفظها، ومحادثات تمثّل فيها دورك</small></a><a href="#/c"><b>مقاطع حقيقية</b><small>أغانٍ وبودكاست وأفلام، ومقطع لأي كلمة تكتبها</small></a><a href="#/r"><b>تعلّم القراءة</b><small>من المقطع إلى النص، مع فحص نطقك</small></a><a href="#/g"><b>مرجع القواعد</b><small>${window.G.length} فصلاً: السؤال، الضمائر، الإضافة، حروف الجر، الأفعال...</small></a><a href="#/v"><b>مصرّف الأفعال</b><small>${window.Verbs.all.length} فعلاً في كل الأزمنة، مع تدريب بلا نهاية</small></a></div>
   <h2 style="margin-top:36px">خارطة الطريق</h2><div class="levels">${A.levels.map(l => `<section class="lev"><header><span class="tag">${l.name}</span><div><h3>${l.t}</h3><p>${l.d}</p></div></header><div class="units">${units.filter(u => u.lv === l).map(u => {
     const ls = ofUnit(u), f = A.content[u.id];
     return `<a href="#/u/${u.id}" class="${f ? 'full' : ''}"><b>${u.n}. ${esc(u.t)}</b>${ls.length ? `<div class="bar"><i style="width:${pct(ls)}%"></i></div>` : ''}<small>${f ? `${f.length} دروس كاملة` : ls.length ? 'مدخل سريع متاح' : `${u.subs.length} دروس قادمة`}</small></a>`;
@@ -180,7 +181,7 @@ function unit(id) {
   ${ls.length ? `<div class="bar"><i style="width:${pct(ls)}%"></i></div>` : ''}<ul class="list">${ls.map(l => `<li><a href="#/l/${l.id}">${l.quick ? 'مدخل سريع: ' : ''}${esc(l.t)}<small>${isDone(l.id) ? 'مكتمل ✓' : `${l.min || 20} دقيقة`}</small></a></li>`).join('')}${full ? '' : u.subs.map(t => `<li><span class="soon">${esc(t)}<small>قادم</small></span></li>`).join('')}</ul></div>`;
 }
 
-const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[.,!?؟،"']/g, '').replace(/\s+/g, ' ').trim();
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[.,!?؟،"']/g, '').replace(/\s+/g, ' ').trim();
 const strict = s => s.toLowerCase().normalize('NFC').replace(/[.,!?"]/g, '').replace(/\s+/g, ' ').trim();
 
 function lesson(id) {
@@ -401,6 +402,6 @@ addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && lo
 const ar = () => { document.documentElement.classList.toggle('noar', !!S.noar); $('#noar').checked = !!S.noar; };
 $('#noar').onchange = e => { S.noar = e.target.checked; save(); ar(); };
 ar();
-window.Core = { fx, pic, picOf, spell, mixBtn, letterSay, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speak, speakAll, stop, fold, strict, recorder, Rec, route, recHTML: '<div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div>' };
-if (!/^#\/[grvpb](\/|$)/.test(location.hash)) route();
+window.Core = { lessons, units, byId, index, windex, plain, drawer, translateChunk, fx, pic, picOf, spell, mixBtn, letterSay, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speak, speakAll, stop, fold, strict, recorder, Rec, route, recHTML: '<div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div>' };
+if (!/^#\/[grvpbtsmfc](\/|$)/.test(location.hash)) route();
 })();
