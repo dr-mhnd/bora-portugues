@@ -106,5 +106,4 @@ function reading(tab) {
 addEventListener('hashchange', () => rec?.r.abort());
 window.Core.syl = syl; window.Core.listen = listen;
 window.Sections = { g: grammar, v: verbs, r: reading };
-if (/^#\/[grv](\/|$)/.test(location.hash)) route();
 })();

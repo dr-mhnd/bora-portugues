@@ -139,12 +139,11 @@ showRate();
 /* ---------- الشجرة ---------- */
 function tree(active) {
   const a = byId(active), open = new Set($$('#tree details[open]').map(d => d.dataset.k));
-  if (a) { open.add(a.u.lv.id); open.add(a.u.id); } else if (!open.size) { open.add('a1'); open.add('a1-1'); }
+  const au = units.find(u => u.id === active) || a?.u; if (au) { open.add(au.lv.id); open.add(au.id); } else if (!open.size) { open.add('a1'); open.add('a1-1'); }
   $('#tree').innerHTML = A.levels.map(l => {
     const us = units.filter(u => u.lv === l);
     return `<details class="lv" data-k="${l.id}"${open.has(l.id) ? ' open' : ''}><summary><bdi>${l.name}</bdi> ${l.t}<small>${us.length} وحدات</small></summary>${us.map(u => {
-      const ls = ofUnit(u), full = A.content[u.id];
-      return `<details class="un" data-k="${u.id}"${open.has(u.id) ? ' open' : ''}><summary>${u.n}. ${esc(u.t)}</summary>${ls.map(x => `<a href="#/l/${x.id}"${x.id === active ? ' aria-current="page"' : ''} class="${isDone(x.id) ? 'ok' : ''}">${x.quick ? 'مدخل سريع: ' : ''}${esc(x.t)}</a>`).join('')}${full ? '' : `<a href="#/u/${u.id}">محتويات الوحدة</a>`}</details>`;
+      return `<details class="un" data-k="${u.id}"${open.has(u.id) ? ' open' : ''}><summary>${u.n}. ${esc(u.t)}</summary>${window.Tutor ? Tutor.treeUnit(u) : ''}</details>`;
     }).join('')}</details>`;
   }).join('');
 }
@@ -160,26 +159,16 @@ const SCENE = `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" 
 <path d="M0 522Q300 506 600 522T1200 522V600H0z" fill="#f3dfa6"/><rect y="540" width="1200" height="60" fill="url(#wv)"/></svg>`;
 
 function home() {
-  const core = lessons.filter(l => !l.quick), next = core.find(l => !isDone(l.id)) || core[0];
-  const fc = window.Classes.findIndex((_, i) => !(S.cl?.[i + 1] >= .6)), nc = fc < 0 ? window.Classes.length - 1 : fc;
-  const began = Object.keys(S.done).length, wc = new Set(lessons.flatMap(l => vocab(l).map(w => w[0]))).size;
-  main.innerHTML = `<section class="hero">${SCENE}<div class="tx"><h1>تكلّم البرتغالية كما يتكلمها البرازيليون</h1><p>شرح مفصّل بالعربية، وصوت لكل كلمة، من أول حرف حتى مستوى B2.</p><div class="row"><a class="btn gold" href="#/t/${nc + 1}">${nc ? 'أكمل' : 'ابدأ'} مع الأستاذ: الحصة ${nc + 1}</a><a class="btn line" href="#/l/${next.id}">${began ? 'أكمل الدروس' : 'المنهج المفصّل'}</a></div></div></section>
-  <div class="in"><div class="stats"><div><b>${lessons.filter(l => isDone(l.id)).length} / ${lessons.length}</b><span>دروس أنجزتها</span></div><div><b>${units.length}</b><span>وحدة في المنهج</span></div><div><b>${wc}</b><span>كلمة وعبارة بالصوت</span></div></div>
-  <h2>ابدأ بالصور والحروف</h2><p>اضغط الصورة واسمع اسمها. للصغار والكبار.</p><div class="cts"><a class="ct" href="#/b">${pic('🔤')}<b>الحروف</b><small lang="pt-BR" dir="ltr">O alfabeto</small></a>${window.Pictures.filter(c => 'animais frutas comida casa pessoas cores numeros transporte roupas'.includes(c.id)).map(c => `<a class="ct" href="#/p/${c.id}">${pic(c.w[0].e)}<b>${c.ar}</b><small lang="pt-BR" dir="ltr">${c.pt}</small></a>`).join('')}<a class="ct" href="#/p">${pic('🖼️')}<b>كل الصور</b><small>${window.Pictures.length} مجموعة</small></a></div>
-  <h2 style="margin-top:36px">أدواتك</h2><div class="units tools"><a href="#/t"><b>مع الأستاذ</b><small>${window.Classes.length} حصة بالترتيب، من الصفر حتى أول محادثة كاملة</small></a><a href="#/s"><b>أسرار النطق</b><small>الحروف الصامتة والمركبة والمتغيرة، ومختبر يحلل أي كلمة</small></a><a href="#/m"><b>تركيب الجمل</b><small>بدّل الفاعل والفعل والزمن واسمع الجملة</small></a><a href="#/f"><b>جمل يومية ومحادثات</b><small>جمل ثابتة تحفظها، ومحادثات تمثّل فيها دورك</small></a><a href="#/c"><b>مقاطع حقيقية</b><small>أغانٍ وبودكاست وأفلام، ومقطع لأي كلمة تكتبها</small></a><a href="#/r"><b>تعلّم القراءة</b><small>من المقطع إلى النص، مع فحص نطقك</small></a><a href="#/g"><b>مرجع القواعد</b><small>${window.G.length} فصلاً: السؤال، الضمائر، الإضافة، حروف الجر، الأفعال...</small></a><a href="#/v"><b>مصرّف الأفعال</b><small>${window.Verbs.all.length} فعلاً في كل الأزمنة، مع تدريب بلا نهاية</small></a></div>
-  <h2 style="margin-top:36px">خارطة الطريق</h2><div class="levels">${A.levels.map(l => `<section class="lev"><header><span class="tag">${l.name}</span><div><h3>${l.t}</h3><p>${l.d}</p></div></header><div class="units">${units.filter(u => u.lv === l).map(u => {
-    const ls = ofUnit(u), f = A.content[u.id];
-    return `<a href="#/u/${u.id}" class="${f ? 'full' : ''}"><b>${u.n}. ${esc(u.t)}</b>${ls.length ? `<div class="bar"><i style="width:${pct(ls)}%"></i></div>` : ''}<small>${f ? `${f.length} دروس كاملة` : ls.length ? 'مدخل سريع متاح' : `${u.subs.length} دروس قادمة`}</small></a>`;
-  }).join('')}</div></section>`).join('')}</div></div>
+  const U = window.Tutor, n = U.next(), all = U.steps.filter(U.done).length, wc = new Set(lessons.flatMap(l => vocab(l).map(w => w[0]))).size;
+  main.innerHTML = `<section class="hero">${SCENE}<div class="tx"><h1>تكلّم البرتغالية كما يتكلمها البرازيليون</h1><p>أستاذ يمشي معك خطوة خطوة، من أول حرف حتى مستوى B2.</p><div class="row"><a class="btn gold" href="${U.url(n)}">${all ? 'أكمل مع الأستاذ' : 'ابدأ مع الأستاذ'}</a><a class="btn line" href="#/t">شاهد المسار كاملاً</a></div></div></section>
+  <div class="in"><div class="stats"><div><b>${all} / ${U.steps.length}</b><span>خطوات أنجزتها</span></div><div><b>${units.length}</b><span>وحدة في المنهج</span></div><div><b>${wc}</b><span>كلمة وعبارة بالصوت</span></div></div>
+  <h2>خطوتك التالية</h2><p><a href="${U.url(n)}">${U.KIND[n.k][0]}: ${esc(n.t)}</a> (${n.u.lv.name}، ${esc(n.u.t)})</p>
+  <h2 style="margin-top:36px">مستويات المنهج</h2><div class="units">${A.levels.map(l => { const ss = U.steps.filter(s => s.u.lv === l), u = units.find(x => x.lv === l && U.pct(U.of(x)) < 100) || units.find(x => x.lv === l); return `<a class="full" href="#/t/${u.id}"><b>${l.name} · ${l.t}</b><small>${l.d}</small><div class="bar"><i style="width:${U.pct(ss)}%"></i></div></a>`; }).join('')}</div>
+  <h2 style="margin-top:36px">تدرّب بحرية</h2><p>كل هذه النشاطات موجودة داخل مسار الأستاذ بترتيبها. ادخلها من هنا إن أردت تدريباً إضافياً.</p><div class="units tools"><a href="#/s"><b>أسرار النطق</b><small>الحروف الصامتة والمركبة والمتغيرة، ومختبر يحلل أي كلمة</small></a><a href="#/m"><b>تركيب الجمل</b><small>بدّل الفاعل والفعل والزمن واسمع الجملة</small></a><a href="#/f"><b>جمل يومية ومحادثات</b><small>جمل ثابتة تحفظها، ومحادثات تمثّل فيها دورك</small></a><a href="#/c"><b>مقاطع حقيقية</b><small>أغانٍ وبودكاست وأفلام، ومقطع لأي كلمة تكتبها</small></a><a href="#/r"><b>تعلّم القراءة</b><small>من المقطع إلى النص، مع فحص نطقك</small></a><a href="#/g"><b>مرجع القواعد</b><small>${window.G.length} فصلاً: السؤال، الضمائر، الإضافة، حروف الجر، الأفعال...</small></a><a href="#/v"><b>مصرّف الأفعال</b><small>${window.Verbs.all.length} فعلاً في كل الأزمنة، مع تدريب بلا نهاية</small></a></div>
+  <h2 style="margin-top:36px">الصور والحروف</h2><p>اضغط الصورة واسمع اسمها. للصغار والكبار.</p><div class="cts"><a class="ct" href="#/b">${pic('🔤')}<b>الحروف</b><small lang="pt-BR" dir="ltr">O alfabeto</small></a>${window.Pictures.filter(c => 'animais frutas comida casa pessoas cores numeros transporte roupas'.includes(c.id)).map(c => `<a class="ct" href="#/p/${c.id}">${pic(c.w[0].e)}<b>${c.ar}</b><small lang="pt-BR" dir="ltr">${c.pt}</small></a>`).join('')}<a class="ct" href="#/p">${pic('🖼️')}<b>كل الصور</b><small>${window.Pictures.length} مجموعة</small></a></div></div>
   <footer>تقدّمك محفوظ في هذا المتصفح فقط. تقريب النطق بالعربية للمساعدة، والصوت هو المرجع.</footer>`;
 }
 
-function unit(id) {
-  const u = units.find(x => x.id === id); if (!u) return home();
-  const ls = ofUnit(u), full = A.content[id];
-  main.innerHTML = `<div class="in"><p class="crumb"><a href="#/">الرئيسية</a> / ${u.lv.name}</p><h1>${u.n}. ${esc(u.t)}</h1><p class="lead">${full ? 'وحدة كاملة. ادرسها بالترتيب، درساً في اليوم.' : ls.length ? 'ابدأ بالمدخل السريع. الدروس المفصّلة لهذه الوحدة تُضاف في مرحلة قادمة.' : 'دروس هذه الوحدة تُضاف في مرحلة قادمة. هذه محتوياتها:'}</p>
-  ${ls.length ? `<div class="bar"><i style="width:${pct(ls)}%"></i></div>` : ''}<ul class="list">${ls.map(l => `<li><a href="#/l/${l.id}">${l.quick ? 'مدخل سريع: ' : ''}${esc(l.t)}<small>${isDone(l.id) ? 'مكتمل ✓' : `${l.min || 20} دقيقة`}</small></a></li>`).join('')}${full ? '' : u.subs.map(t => `<li><span class="soon">${esc(t)}<small>قادم</small></span></li>`).join('')}</ul></div>`;
-}
 
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[.,!?؟،"']/g, '').replace(/\s+/g, ' ').trim();
 const strict = s => s.toLowerCase().normalize('NFC').replace(/[.,!?"]/g, '').replace(/\s+/g, ' ').trim();
@@ -188,7 +177,7 @@ function lesson(id) {
   const l = byId(id); if (!l) return home();
   const i = lessons.indexOf(l), prev = lessons[i - 1], next = lessons[i + 1], rev = prev && vocab(prev).sort(() => Math.random() - .5).slice(0, 3);
   const [pT, ...ps] = l.p, tiers = ['بدائي A1', 'يومي عامي B1', 'رسمي احترافي B2'], spk = [...new Set(l.x[1].map(r => r[0]))];
-  main.innerHTML = `<article class="in"><p class="crumb"><a href="#/">الرئيسية</a> / <a href="#/u/${l.u.id}">${l.u.lv.name} · ${esc(l.u.t)}</a></p>
+  main.innerHTML = `<article class="in"><p class="crumb"><a href="#/">الرئيسية</a> / <a href="#/t/${l.u.id}">${l.u.lv.name} · ${esc(l.u.t)}</a></p>
   <h1>${esc(l.t)}<span class="sub" lang="pt-BR" dir="ltr" style="text-align:right">${esc(l.s)}</span></h1>${l.in ? `<p class="lead">${fx(l.in)}</p>` : '<p class="lead">مدخل سريع يعطيك أساس الوحدة في جلسة واحدة.</p>'}
   <div class="key"><b>مفتاح النطق:</b> المقطع <i class="st">الملوّن</i> هو المنبور. النون الصغيرة ${fm('(ن)')} غنّة من الأنف. ${fm('پ = [[p|pê, pato]]، ڤ = [[v|vê, vaca]]، گ = الجيم المصرية [[gato]]، ج = الجيم الشامية [[janela]]، تْش = [[tigre]]، دْج = [[cidade]].')} اضغط أي كلمة برتغالية لتسمعها.</div>
   ${rev ? `<section class="blk" style="margin-top:0"><h2>مراجعة سريعة</h2><p>هل تتذكر معنى هذه الكلمات من الدرس السابق؟ اضغط لكشفه.</p><div class="row">${rev.map(w => `<span class="row">${pt(w[0])}<button class="btn line" data-rev="${esc(plain(w[2]))}">المعنى</button></span>`).join('')}</div></section>` : ''}
@@ -206,7 +195,7 @@ function lesson(id) {
   <nav class="pn" aria-label="التنقل بين الدروس">${prev ? `<a class="btn line" href="#/l/${prev.id}">السابق: ${esc(prev.t)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#/l/${next.id}">التالي: ${esc(next.t)}</a>` : ''}</nav></article>`;
 
   const upd = () => { $('#tb').style.width = pct([l]) + '%'; $('#tm').textContent = isDone(id) ? 'أحسنت! أنجزت الدرس، وأُضيفت كلماته إلى بطاقات المراجعة.' : 'أكمل المهام الأربع لإنهاء الدرس.'; };
-  const mark = (k, v) => { S.done[id] = { ...st(id), [k]: v }; save(); $('#t-' + k).checked = v; upd(); tree(id); };
+  const mark = (k, v) => { S.done[id] = { ...st(id), [k]: v }; save(); $('#t-' + k).checked = v; upd(); window.Tutor.after(); };
   upd();
   $$('[data-t]').forEach(c => c.onchange = () => mark(c.dataset.t, c.checked));
   $$('[data-rev]').forEach(b => b.onclick = () => { b.textContent = b.dataset.rev; });
@@ -310,6 +299,7 @@ lessons.forEach(l => vocab(l).forEach(w => { if (!windex.has(w[0])) windex.set(w
 function search(q) {
   const f = fold(q), ws = [...windex.values()].filter(o => o.x.includes(f)).slice(0, 24), ls = index.filter(o => o.x.includes(f)), us = units.filter(u => fold(u.t + ' ' + u.subs.join(' ')).includes(f)), gs = window.G.filter(c => fold(plain([c.gr, c.t, c.s, c.in, ...c.sec.flatMap(s => [s.h, ...s.p, ...(s.x || []).flat(), ...(s.g ? s.g[1].flat() : [])])].join(' '))).includes(f)), vs = window.Verbs.all.filter(v => fold(v.inf + ' ' + v.ar + ' ' + Object.values(v.c).flat().join(' ')).includes(f)).slice(0, 12);
   const ims = window.Pictures.flatMap(c => c.w).filter(w => fold(w.p + ' ' + w.a).includes(f) && !ws.some(o => picOf(o.w[0], o.w[2]) === w)).slice(0, 12);
+  $('#tt').innerHTML = $('#tn').innerHTML = '';
   main.innerHTML = `<div class="in"><h1>نتائج: ${esc(q)}</h1>${ims.length ? `<section class="blk"><h2>صور</h2>${words(ims.map(w => [w.p, Pron.text(w.p), w.a]))}</section>` : ''}${ws.length ? `<section class="blk"><h2>كلمات</h2>${words(ws.map(o => o.w))}</section>` : ''}${ls.length ? `<section class="blk"><h2>دروس</h2><ul class="list">${ls.map(({ l }) => `<li><a href="#/l/${l.id}">${esc(l.t)}<small>${l.u.lv.name}</small></a></li>`).join('')}</ul></section>` : ''}${us.length ? `<section class="blk"><h2>وحدات</h2><ul class="list">${us.map(u => `<li><a href="#/u/${u.id}">${esc(u.t)}<small>${u.lv.name}</small></a></li>`).join('')}</ul></section>` : ''}${gs.length ? `<section class="blk"><h2>قواعد</h2><ul class="list">${gs.map(c => `<li><a href="#/g/${c.id}">${esc(c.t)}<small>${c.lv}</small></a></li>`).join('')}</ul></section>` : ''}${vs.length ? `<section class="blk"><h2>أفعال</h2><ul class="list">${vs.map(v => `<li><a href="#/v/${encodeURIComponent(v.inf)}"><bdi>${v.inf}</bdi><small>${esc(v.ar)}</small></a></li>`).join('')}</ul></section>` : ''}${ims.length + ws.length + ls.length + us.length + gs.length + vs.length ? '' : '<p class="lead">لا نتائج. جرّب كلمة أقصر، أو استعمل المترجم.</p><button class="btn" data-tr>افتح المترجم</button>'}</div>`;
 }
 $('#find').oninput = e => { const q = e.target.value.trim(); stop(); fold(q).length > 1 ? search(q) : q || route(); };
@@ -394,14 +384,13 @@ function route() {
   stop(); media?.stop();
   const [, p, id] = location.hash.split('/');
   const X = window.Sections?.[p];
-  X ? X(id && decodeURIComponent(id)) : p === 'l' ? lesson(id) : p === 'u' ? unit(id) : p === 'review' ? review() : home();
-  tree(p === 'l' ? id : '');
+  X ? X(id && decodeURIComponent(id)) : p === 'l' ? lesson(id) : p === 'u' ? location.replace('#/t/' + id) : p === 'review' ? review() : home();
   $$('.top nav a, .snav a').forEach(a => { const k = a.getAttribute('href').split('/')[1]; (k === (p || '') || (!k && /^[lu]$/.test(p || ''))) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  window.Tutor?.after();
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; $('#find').value = ''; menu(false); route(); scrollTo(0, 0); main.focus({ preventScroll: true }); });
 const ar = () => { document.documentElement.classList.toggle('noar', !!S.noar); $('#noar').checked = !!S.noar; };
 $('#noar').onchange = e => { S.noar = e.target.checked; save(); ar(); };
 ar();
-window.Core = { lessons, units, byId, index, windex, plain, drawer, translateChunk, fx, pic, picOf, spell, mixBtn, letterSay, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speak, speakAll, stop, fold, strict, recorder, Rec, route, recHTML: '<div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div>' };
-if (!/^#\/[grvpbtsmfc](\/|$)/.test(location.hash)) route();
+window.Core = { tree, isDone, lessons, units, byId, index, windex, plain, drawer, translateChunk, fx, pic, picOf, spell, mixBtn, letterSay, $, $$, S, save, esc, fm, pt, pron, exs, table, quiz, main, toast, speak, speakAll, stop, fold, strict, recorder, Rec, route, recHTML: '<div class="row"><button class="btn line" id="rec">ابدأ التسجيل</button><audio id="aud" controls hidden></audio></div>' };
 })();

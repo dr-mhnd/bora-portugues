@@ -101,5 +101,4 @@ function letters(id) {
   main.innerHTML = `<article class="in"><p class="crumb"><a href="#/b">الحروف</a></p><div class="ltop"><h1 lang="pt-BR" dir="ltr">${both(x.l)}</h1><div><p>${i < 26 ? 'اسم الحرف' : 'الصوت'}: ${pt(x.say)}</p><button type="button" class="btn" data-say="${esc(letterSay(x.l))}">اسمعه مع مثال</button></div></div>${x.s.map(s => `<section class="blk"><h2>${esc(s.h)}</h2><div class="bd"><p>${fx(s.d)}</p>${mixBtn}</div><div class="pcs">${s.w.map(n => card(byN.get(n))).join('')}</div></section>`).join('')}<nav class="pn" aria-label="التنقل بين الحروف">${link(pv, 'السابق', 'line')}${link(nx, 'التالي', '')}</nav></article>`;
 }
 Object.assign(window.Sections, { p: pics, b: letters });
-if (/^#\/[pb](\/|$)/.test(location.hash)) route();
 })();

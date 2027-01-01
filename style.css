@@ -119,3 +119,12 @@ footer{padding:26px clamp(16px,4vw,56px);color:var(--mut);font-size:15px}
 main{padding-bottom:110px}
 @media(max-width:620px){#ask0{left:12px;bottom:12px}#chat{left:0;right:0;bottom:0;width:100%;height:min(88dvh,720px);border-radius:22px 22px 0 0}.wcs{grid-template-columns:repeat(2,minmax(0,1fr))}.teach{align-items:flex-start;padding:12px}.teach .pic{width:60px;height:60px}.slots>b{display:none}.slots>div{flex:1 1 100%;flex-direction:row;flex-wrap:wrap}}
 .labx form .btn,#cf .btn{background:var(--em);border-color:var(--em);color:var(--on);flex:none}
+/* المسار الكامل */
+.in.tt{padding-bottom:0}.in.tn{padding-top:0}.tt .bar{margin:6px 0 12px}.tsay{display:flex;gap:12px;align-items:center;background:var(--gs);border-radius:16px;padding:10px 16px}.tsay p{margin:0;max-width:none}.tt .tabs{margin:12px 0 0}.tlinks{display:flex;gap:20px;margin:10px 0 0;font-weight:700}
+.inpath #main>.in{padding-top:24px;padding-bottom:10px}.inpath #main .crumb,.inpath #main article>.pn{display:none}
+.tbox{border:2px solid var(--em);border-radius:20px;padding:18px 20px;margin-top:26px}.tbox p{margin:0 0 8px;max-width:none}.tbox .row{margin-top:12px}
+.nextc{display:flex;gap:20px;align-items:center;background:var(--gs);border-radius:22px;padding:20px 24px;margin:18px 0 32px}.nextc h2{margin:0 0 4px}.nextc p{margin:0 0 6px}.nextc .btn{margin-top:8px}
+.path{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}.path a{display:flex;gap:14px;align-items:center;min-height:64px;padding:8px 14px;border:1.500px solid var(--ln);border-radius:16px;text-decoration:none;color:var(--ink);line-height:1.5}.path a:hover{border-color:var(--em)}.path .pic{width:40px;height:40px;flex:none}.path span{flex:1}.path b,.path small{display:block}.path small{color:var(--mut);font-size:14px}.path i{flex:none;font-style:normal;font-weight:700;color:var(--mut);min-width:40px;text-align:center}.path .ok i{color:var(--em);font-size:20px}.path .ok a{background:var(--soft);border-color:transparent}.path .half i{color:var(--st)}.path .now{border:2px solid var(--em)}.path .now i{background:var(--em);color:var(--on);border-radius:10px;padding:2px 8px}
+.in>.lev{margin-top:40px}.in>.lev h2{margin:0}.vcs.solo{grid-template-columns:minmax(0,640px)}.free>summary{cursor:pointer;font-weight:700;padding:8px 10px}.free .snav{margin-inline-start:8px}#tree .un a small{color:var(--mut);font-size:13px}
+@media(max-width:620px){.nextc{padding:16px;gap:12px;align-items:flex-start}.nextc .pic{width:64px;height:64px}}
+.tsay .pic{width:48px;height:48px;flex:none}

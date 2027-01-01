@@ -15,6 +15,8 @@ function here() {
   const [, p, raw] = location.hash.split('/'), id = raw ? decodeURIComponent(raw) : '';
   if (p === 't' && C[id - 1]) { const c = C[id - 1]; return { t: `الحصة ${id}: ${c.t}`, h: 't' + id, c }; }
   const l = p === 'l' && byId(id); if (l) return { t: l.t, h: /^[ab]\d/.test(id) ? 'l-' + id : '', l };
+  const s = window.Tutor.now(); if (s && !s.les) return { t: `${window.Tutor.KIND[s.k][0]}: ${s.t}`, h: s.k === 'k' ? 't' + s.v : 'l-' + window.Tutor.of(s.u).filter(x => x.k === 'l').at(-1).v, l: window.Tutor.of(s.u).filter(x => x.k === 'l' && x.at < s.at).at(-1)?.les || window.Tutor.of(s.u).find(x => x.k === 'l').les };
+  if (s?.les) return { t: s.les.t, h: 'l-' + s.les.id, l: s.les };
   return null;
 }
 const sugs = () => { const h = here(); $('.sug', box).innerHTML = [h && 'اشرح لي هذا الدرس', 'اختبرني', 'حلّل كلمة cachorro', 'صرّف fazer', 'كيف أقول: أين الحمّام؟', 'علّمني جملة', 'ماذا أدرس الآن؟'].filter(Boolean).map(x => `<button type="button">${x}</button>`).join(''); $('#cla').href = CLAUDE + (h?.h ? '#' + h.h : ''); };
@@ -78,7 +80,7 @@ async function ask(t) {
   if (/^(مرحبا|اهلا|السلام|هاي|كيفك|كيف الحال|صباح|مساء)/.test(f) && f.split(' ').length < 4) return put(`<p>أهلاً بك! قلها لي بالبرتغالية: ${pt('Oi, tudo bem?')}</p><p>ماذا تحب أن نفعل؟ اكتب «اختبرني» أو اسألني عن أي كلمة.</p>`);
   if (/^(شكرا|يسلمو|obrigad)/.test(f)) return put(`<p>${pt('De nada!')} عفواً. وأنت قلها بالبرتغالية: ${pt('Obrigado!')} للرجل، و${pt('Obrigada!')} للمرأة.</p>`);
   if (/اختبر|امتحن|اسالني|كويز/.test(f)) return quizMe();
-  if (/(ماذا|شو|وش|ايش).*(ادرس|ابدا|اعمل)|من وين ابدا|من اين ابدا|خطه/.test(f)) { const i = C.findIndex((_, k) => !(S.cl?.[k + 1] >= .6)), n = i < 0 ? C.length : i + 1; return put(`<p>${i < 0 ? 'أنهيت كل الحصص! انتقل إلى <a href="#/u/a1-2">المنهج الكامل</a>.' : `حصتك التالية: <a href="#/t/${n}">الحصة ${n}، ${C[i].t}</a>.`}</p><p>خطة يومية بسيطة: حصة واحدة، ثم خمس <a href="#/f/tudo~cartas">جمل للحفظ</a>، ثم <a href="#/c">مقطع واحد</a> تسمعه مرتين.</p>`); }
+  if (/(ماذا|شو|وش|ايش).*(ادرس|ابدا|اعمل)|من وين ابدا|من اين ابدا|خطه/.test(f)) { const U = window.Tutor, n = U.next(), l = U.today(); return put(`<p>خطوتك التالية: <a href="${U.url(n)}">${U.KIND[n.k][0]}، ${esc(n.t)}</a> (${n.u.lv.name}، ${esc(n.u.t)}).</p><p>خطة اليوم:</p>${l.map(x => `<p>- <a href="${U.url(x)}">${U.KIND[x.k][0]}: ${esc(x.t)}</a>، ${x.min} دقيقة</p>`).join('')}`); }
   if (/علمني.*جمل|اعطيني.*جمل|اعطني.*جمل|جمله اليوم/.test(f)) { const w = P.flatMap(c => c.w), x = w[Math.floor(Math.random() * w.length)]; return sayFirst(put(`<p>احفظ هذه:</p>${line({ p: x[0], a: x[1] })}<p>كررها ثلاث مرات بصوت عالٍ.</p>`)); }
   if (/(اشرح|فسر|لخص|ما فهمت|مش فاهم|لم افهم)/.test(f) && !lat && !TOP.some(([re]) => re.test(f))) return h ? put(lessonTalk(h)) : put('<p>افتح درساً أو حصة أولاً وسأشرحها لك، أو اكتب اسم الموضوع: السؤال، الجمع، الحروف الصامتة...</p>');
   if (/صحح|صح هيك|هل.*صحيح/.test(f) && lat) return put(`<p>اسمعها أولاً: ${pt(lat)}</p>` + esCl(`صحّح لي هذه الجملة بالبرتغالية البرازيلية واشرح الأخطاء: ${lat}`));
@@ -110,5 +112,5 @@ async function tr(q, a, b) {
   try { const r = (await translateChunk(q.slice(0, 300), a, b, AbortSignal.timeout(15000))).trim(); d.innerHTML = b === 'pt' ? `<p>${pt(r)}<br>${pron(r)}</p>` : `<p>${pt(q)}<br>${esc(r)}</p>`; d.insertAdjacentHTML('beforeend', '<p class="fine" style="margin:0">ترجمة آلية من MyMemory، وقد تخطئ.</p>'); sayFirst(d); }
   catch { d.innerHTML = '<p>لم أجدها في قاموس الموقع، والترجمة الآلية لا ترد الآن.</p>' + esCl(last); }
 }
-window.Core.ask = ask;
+Object.assign(window.Core, { ask, CLAUDE });
 })();

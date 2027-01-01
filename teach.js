@@ -77,16 +77,17 @@ function labHTML(w) {
 }
 const POOL = R.filter(r => !/ligacao/.test(r.g)).flatMap(r => r.c.flatMap(([, ws]) => ws)).filter(([w]) => !/ /.test(w));
 const SND = ['س', 'ز', 'ش', 'ج', 'ك', 'گ', 'هـ', 'ر', 'و', 'تْش', 'دْج', 'صامت', 'i', 'u', 'كس', 'لْيـ', 'نْيـ'];
-function ruleQ() {
-  for (;;) {
-    const [w, a] = pick(POOL), ls = letters(w), c = ls.map((l, i) => [l, i]).filter(([l]) => SND.includes(l.lab) && l.k); if (!c.length) continue;
+function ruleQ(ids) {
+  const pool = ids ? R.filter(r => ids.includes(r.id)).flatMap(r => r.c.flatMap(([, ws]) => ws)).filter(([w]) => !/ /.test(w)) : POOL;
+  for (let z = 0; ; z++) {
+    const own = ids && z < 60, [w, a] = pick(own && pool.length ? pool : POOL), ls = letters(w), c = ls.map((l, i) => [l, i]).filter(([l]) => SND.includes(l.lab) && l.k && (!own || ids.includes(l.r))); if (!c.length) continue;
     const [l, i] = pick(c); return { w, a, l, h: ls.map((x, j) => j === i ? `<mark>${esc(x.t)}</mark>` : esc(x.t)).join(''), o: mix([l.lab, ...mix(SND.filter(x => x !== l.lab && !(/^(س|ز|ش|هـ|ج)$/.test(l.lab) && x === 'كس'))).slice(0, 3)]) };
   }
 }
-function ruleDrill(box) {
+function ruleDrill(box, ids) {
   let n = 0, ok = 0;
   const next = () => {
-    const q = ruleQ();
+    const q = ruleQ(ids);
     box.innerHTML = `<p>كيف يُلفظ الحرف الملوّن؟ ${n ? `(${ok} من ${n})` : ''}</p><p class="word" lang="pt-BR" dir="ltr">${q.h}</p><div class="op">${q.o.map(o => `<button type="button">${o === 'صامت' ? 'لا يُلفظ' : o}</button>`).join('')}</div><div role="status"></div>`;
     $$('.op button', box).forEach((b, i) => b.onclick = () => {
       const good = q.o[i] === q.l.lab; n++; if (good) ok++;
@@ -131,7 +132,7 @@ function builder(arg) {
   main.innerHTML = `<div class="in"><h1>كيف تركّب جملة</h1><p class="lead">الجملة البرتغالية قطار: مَن، ثم الفعل، ثم الباقي. بدّل العربات واسمع النتيجة.</p><nav class="tabs wrap" aria-label="طرق التدريب"><a href="#/m"${tab === 'montar' ? ' aria-current="page"' : ''}>ركّب بنفسك</a><a href="#/m/receitas"${tab === 'receitas' ? ' aria-current="page"' : ''}>30 وصفة جاهزة</a></nav><div id="mb"></div></div>`;
   const box = $('#mb');
   if (tab === 'receitas') {
-    box.innerHTML = C.map((c, i) => `<section class="blk"><h2>${i + 1}. ${fm(c.pn)}</h2><p>${fx(c.pd)}</p><div class="mx"></div><p><a href="#/t/${i + 1}">الحصة ${i + 1}: ${c.t}</a></p></section>`).join('');
+    box.innerHTML = C.map((c, i) => `<section class="blk"><h2>${i + 1}. ${fm(c.pn)}</h2><p>${fx(c.pd)}</p><div class="mx"></div><p><a href="#/t/${i + 1}">حصة الكلام: ${c.t}</a></p></section>`).join('');
     $$('.mx', box).forEach((b, i) => mixer(b, C[i].ps)); return;
   }
   const draw = say => {
@@ -222,16 +223,10 @@ function exam(c) {
   const [fp, fa] = pick(c.f); q.push({ q: `ماذا تقول؟ «${fa}»`, o: [fp, ...mix(C.flatMap(z => z.f).filter(x => x[0] !== fp && x[1] !== fa).map(x => x[0])).slice(0, 2)], e: `[[${fp}]] ${fa}.` });
   return { q };
 }
-const passed = i => S.cl[i + 1] >= .6, nextClass = () => { const i = C.findIndex((_, k) => !passed(k)); return i < 0 ? C.length - 1 : i; };
 function teacher(id) {
   const n = +id, c = C[n - 1];
-  if (!c) {
-    const nx = nextClass(), ok = C.filter((_, i) => passed(i)).length;
-    main.innerHTML = `<div class="in"><h1>مع الأستاذ، من الصفر</h1><p class="lead">30 حصة بالترتيب. في كل حصة: سر من أسرار النطق، كلمات بصورها، وصفة جملة تركّبها بيدك، جمل تحفظها، محادثة تمثّلها، مقطع حقيقي، ثم اختبار قصير.</p><div class="bar"><i style="width:${ok / C.length * 100}%"></i></div><p>أنهيت ${ok} من ${C.length} حصة. حصة في اليوم تكفي.</p><a class="btn" href="#/t/${nx + 1}">${ok ? 'أكمل' : 'ابدأ'}: الحصة ${nx + 1}، ${C[nx].t}</a><ol class="cls">${C.map((z, i) => `<li><a href="#/t/${i + 1}" class="${passed(i) ? 'ok' : ''}"><i>${passed(i) ? '✓' : i + 1}</i><span><b>${z.t}</b><small>${z.r.map(r => plainRule(r)).join('، ')}</small></span></a></li>`).join('')}</ol><div class="note"><b>وبعد الحصة 30؟</b> أنت جاهز <a href="#/u/a1-1">للمنهج الكامل</a>: 37 وحدة تتوسع في كل ما رأيته هنا حتى مستوى B2. كل حصة فيها رابط إلى درسها المفصّل.</div></div>`;
-    return;
-  }
   const les = lessons.find(l => l.id === c.go);
-  main.innerHTML = `<article class="in cl"><p class="crumb"><a href="#/t">مع الأستاذ</a> / الحصة ${n} من ${C.length}</p><h1>${c.t}</h1><div class="teach">${pic('👨‍🏫', 88)}<div class="bd"><p>${fx(c.say)}</p>${mixBtn}</div></div>
+  main.innerHTML = `<article class="in cl"><p class="crumb"><a href="#/t">مع الأستاذ</a> / حصة كلام ${n}</p><h1>${c.t}</h1><div class="teach">${pic('👨‍🏫', 88)}<div class="bd"><p>${fx(c.say)}</p>${mixBtn}</div></div>
   <section class="blk"><h2>1. سر النطق</h2>${legend}${c.r.map(r => R.find(x => x.id === r)).map((r, i) => `<details class="acc"${i < 2 ? ' open' : ''}><summary>${fm(r.t)}</summary>${ruleHTML(r)}</details>`).join('')}</section>
   <section class="blk"><h2>2. كلمات اليوم</h2><p>اسمع الكلمة، كررها ثلاث مرات، ثم غطِّ المعنى وحاول أن تتذكره.</p><div class="row"><button class="btn line" id="wa">شغّل الكلمات</button></div><div class="wcs" id="ws">${c.w.map(x => wcard(...x.split('|'))).join('')}</div></section>
   <section class="blk"><h2>3. ركّب جملتك: ${fm(c.pn)}</h2><div class="bd"><p>${fx(c.pd)}</p>${mixBtn}</div><div id="mx"></div></section>
@@ -240,13 +235,10 @@ function teacher(id) {
   <section class="blk"><h2>6. من الواقع</h2>${clipBtn(c.c)}</section>
   <section class="blk"><h2>7. سجّل صوتك</h2><p>سجّل جمل الحفظ ثم قارنها بالصوت الأصلي. التسجيل يبقى على جهازك.</p>${recHTML}</section>
   <section class="blk"><h2>8. اختبار الحصة</h2><div id="quiz"></div></section>
-  ${les ? `<p class="note">تريد تفصيلاً أكثر؟ <a href="#/l/${les.id}">${esc(les.t)}</a> يشرح موضوع اليوم كاملاً. وإن لم تفهم شيئاً، اضغط زر «الأستاذ» واسألني.</p>` : ''}
-  <nav class="pn" aria-label="التنقل بين الحصص">${n > 1 ? `<a class="btn line" href="#/t/${n - 1}">الحصة السابقة</a>` : '<span></span>'}${n < C.length ? `<a class="btn" href="#/t/${n + 1}">الحصة التالية: ${C[n].t}</a>` : '<a class="btn" href="#/u/a1-2">إلى المنهج الكامل</a>'}</nav></article>`;
+  ${les ? `<p class="note">تريد تفصيلاً أكثر؟ <a href="#/l/${les.id}">${esc(les.t)}</a> يشرح موضوع اليوم كاملاً. وإن لم تفهم شيئاً، اضغط زر «الأستاذ» واسألني.</p>` : ''}</article>`;
   $('#wa').onclick = () => speakAll($$('#ws .pt')); mixer($('#mx'), c.ps); roleplay($('#rp'), c.x); recorder();
   quiz(exam(c), r => { S.cl[n] = Math.max(r, S.cl[n] || 0); save(); });
 }
-const plainRule = id => R.find(r => r.id === id).t;
-Object.assign(window.Core, { letters, labHTML, ruleHTML, ruleQ, exam, paint });
+Object.assign(window.Core, { ruleDrill, legend, video, letters, labHTML, ruleHTML, ruleQ, exam, paint });
 Object.assign(window.Sections, { t: teacher, s: secrets, m: builder, f: daily, c: clips });
-if (/^#\/[tsmfc](\/|$)/.test(location.hash)) route();
 })();
